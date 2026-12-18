@@ -3,15 +3,15 @@
 
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    /* ==================== NAVBAR SCROLL SHRINK ==================== */
-    function initNavbarScroll() {
-        var navbar = document.getElementById('navbar');
-        if (!navbar) return;
+    /* ---------- Header: border strengthens after scrolling ---------- */
+    function initHeader() {
+        var header = document.getElementById('site-header');
+        if (!header) return;
 
         var ticking = false;
 
         function update() {
-            navbar.classList.toggle('scrolled', window.scrollY > 40);
+            header.classList.toggle('is-scrolled', window.scrollY > 8);
             ticking = false;
         }
 
@@ -25,15 +25,15 @@
         update();
     }
 
-    /* ==================== MOBILE DRAWER MENU ==================== */
+    /* ---------- Mobile menu ---------- */
     function initMobileMenu() {
-        var toggle = document.getElementById('mobile-toggle');
-        var menu = document.getElementById('mobile-menu');
+        var toggle = document.getElementById('menu-toggle');
+        var menu = document.getElementById('mobile-nav');
         var icon = document.getElementById('menu-icon');
         if (!toggle || !menu || !icon) return;
 
         function setOpen(open) {
-            menu.classList.toggle('show', open);
+            menu.classList.toggle('is-open', open);
             toggle.setAttribute('aria-expanded', String(open));
             toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
             icon.classList.toggle('fa-bars', !open);
@@ -41,7 +41,7 @@
         }
 
         toggle.addEventListener('click', function () {
-            setOpen(!menu.classList.contains('show'));
+            setOpen(!menu.classList.contains('is-open'));
         });
 
         menu.addEventListener('click', function (event) {
@@ -49,20 +49,20 @@
         });
 
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && menu.classList.contains('show')) {
+            if (event.key === 'Escape' && menu.classList.contains('is-open')) {
                 setOpen(false);
                 toggle.focus();
             }
         });
 
         window.addEventListener('resize', function () {
-            if (window.innerWidth > 992) setOpen(false);
+            if (window.innerWidth > 960) setOpen(false);
         });
     }
 
-    /* ==================== SMOOTH SCROLL ==================== */
+    /* ---------- Smooth scroll ---------- */
     function initSmoothScroll() {
-        var navbar = document.getElementById('navbar');
+        var header = document.getElementById('site-header');
 
         document.addEventListener('click', function (event) {
             var link = event.target.closest('a[href^="#"]');
@@ -76,7 +76,7 @@
 
             event.preventDefault();
 
-            var offset = navbar ? navbar.offsetHeight : 72;
+            var offset = header ? header.offsetHeight : 64;
             var top = target.getBoundingClientRect().top + window.scrollY - offset;
 
             window.scrollTo({
@@ -90,16 +90,42 @@
         });
     }
 
-    /* ==================== CONTACT FORM ==================== */
-    function initFormSubmit() {
+    /* ---------- Scroll spy for the top bar ---------- */
+    function initScrollSpy() {
+        if (!('IntersectionObserver' in window)) return;
+
+        var links = document.querySelectorAll('.header-links .nav-link');
+        var map = {};
+
+        links.forEach(function (link) {
+            map[link.getAttribute('href').slice(1)] = link;
+        });
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                links.forEach(function (link) { link.removeAttribute('aria-current'); });
+                var active = map[entry.target.id];
+                if (active) active.setAttribute('aria-current', 'true');
+            });
+        }, { rootMargin: '-40% 0px -55% 0px' });
+
+        Object.keys(map).forEach(function (id) {
+            var section = document.getElementById(id);
+            if (section) observer.observe(section);
+        });
+    }
+
+    /* ---------- Contact form ---------- */
+    function initForm() {
         var form = document.querySelector('.contact-form');
         if (!form) return;
 
-        var submitBtn = form.querySelector('.submit-btn');
-        var originalHtml = submitBtn ? submitBtn.innerHTML : '';
+        var button = form.querySelector('.submit-btn');
+        var originalHtml = button ? button.innerHTML : '';
 
-        // FormSubmit redirects after submission. Resolve the relative thank-you page
-        // against the current URL so it works at /<repo>/ on GitHub Pages and locally.
+        // FormSubmit redirects after submission. Resolve ./thankyou.html against the
+        // current URL so it works under /<repo>/ on GitHub Pages and on localhost.
         var next = form.querySelector('input[name="_next"]');
         if (next) {
             try {
@@ -110,36 +136,36 @@
         }
 
         form.addEventListener('submit', function () {
-            if (!submitBtn) return;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Sending';
-            submitBtn.disabled = true;
+            if (!button) return;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Sending';
+            button.disabled = true;
         });
 
-        // Restore the button if the visitor returns with the back button.
+        // Restore the button when the visitor comes back with the browser's back button.
         window.addEventListener('pageshow', function (event) {
-            if (event.persisted && submitBtn) {
-                submitBtn.innerHTML = originalHtml;
-                submitBtn.disabled = false;
+            if (event.persisted && button) {
+                button.innerHTML = originalHtml;
+                button.disabled = false;
             }
         });
     }
 
-    /* ==================== PROJECT FILTER ==================== */
-    function initProjectFilter() {
+    /* ---------- Project filter ---------- */
+    function initFilter() {
         var pills = document.querySelectorAll('.filter-pill');
         var cards = document.querySelectorAll('.project-card');
         var status = document.getElementById('filter-status');
         if (!pills.length || !cards.length) return;
 
-        // Keep the pill counters in sync with the markup.
         pills.forEach(function (pill) {
             var filter = pill.getAttribute('data-filter');
             var counter = pill.querySelector('.count');
             if (!counter) return;
-            var total = filter === 'all'
-                ? cards.length
-                : document.querySelectorAll('.project-card[data-category="' + filter + '"]').length;
-            counter.textContent = String(total);
+            counter.textContent = String(
+                filter === 'all'
+                    ? cards.length
+                    : document.querySelectorAll('.project-card[data-category="' + filter + '"]').length
+            );
         });
 
         function apply(filter) {
@@ -169,7 +195,7 @@
         });
     }
 
-    /* ==================== SPEC DRAWER ==================== */
+    /* ---------- Spec drawer ---------- */
     function initSpecDrawer() {
         var dialog = document.getElementById('spec-dialog');
         var grid = document.getElementById('projects-grid');
@@ -177,6 +203,7 @@
 
         var title = document.getElementById('spec-title');
         var badge = document.getElementById('spec-status');
+        var media = document.getElementById('spec-media');
         var body = document.getElementById('spec-body');
         var closeBtn = document.getElementById('spec-close');
         var root = document.documentElement;
@@ -185,13 +212,15 @@
             var source = card.querySelector('.spec-source');
             var cardTitle = card.querySelector('h3');
             var cardBadge = card.querySelector('.status-badge');
+            var cardMedia = card.querySelector('.project-media');
             if (!source || !cardTitle || !cardBadge) return;
 
             title.textContent = cardTitle.textContent;
             badge.className = cardBadge.className;
             badge.textContent = cardBadge.textContent;
+            media.innerHTML = cardMedia ? cardMedia.innerHTML : '';
             body.innerHTML = source.innerHTML;
-            body.scrollTop = 0;
+            dialog.querySelector('.spec-body').scrollTop = 0;
 
             if (typeof dialog.showModal === 'function') {
                 dialog.showModal();
@@ -219,7 +248,6 @@
 
         closeBtn.addEventListener('click', close);
 
-        // Click on the backdrop (the dialog element itself) closes the drawer.
         dialog.addEventListener('click', function (event) {
             if (event.target === dialog) close();
         });
@@ -229,113 +257,23 @@
         });
     }
 
-    /* ==================== HERO PARTICLES ==================== */
-    // Runs only while the hero is on screen, the tab is visible, and the visitor
-    // has not asked for reduced motion.
-    function initParticles() {
-        var canvas = document.getElementById('particle-canvas');
-        var hero = document.getElementById('home');
-        if (!canvas || !hero || !canvas.getContext) return;
+    /* ---------- Hero schematic: signal motion only while visible ---------- */
+    function initSchematic() {
+        var schematic = document.getElementById('schematic');
+        if (!schematic) return;
 
-        var ctx = canvas.getContext('2d');
-        var LINK_DISTANCE = 120;
-        var particles = [];
-        var rafId = null;
         var inView = true;
-        var width = 0;
-        var height = 0;
-        var resizeTimer = null;
-
-        function resize() {
-            var rect = canvas.getBoundingClientRect();
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            width = rect.width;
-            height = rect.height;
-            canvas.width = Math.round(width * dpr);
-            canvas.height = Math.round(height * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        function seed() {
-            var count = Math.min(60, Math.floor(width / 24));
-            particles = [];
-            for (var i = 0; i < count; i += 1) {
-                particles.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    vx: (Math.random() - 0.5) * 0.25,
-                    vy: (Math.random() - 0.5) * 0.25,
-                    r: Math.random() * 1 + 0.8
-                });
-            }
-        }
-
-        function frame() {
-            var i, j, a, b, dx, dy, dist;
-
-            ctx.clearRect(0, 0, width, height);
-
-            for (i = 0; i < particles.length; i += 1) {
-                a = particles[i];
-                a.x += a.vx;
-                a.y += a.vy;
-                if (a.x < 0 || a.x > width) a.vx *= -1;
-                if (a.y < 0 || a.y > height) a.vy *= -1;
-            }
-
-            ctx.lineWidth = 1;
-            for (i = 0; i < particles.length; i += 1) {
-                a = particles[i];
-                for (j = i + 1; j < particles.length; j += 1) {
-                    b = particles[j];
-                    dx = a.x - b.x;
-                    dy = a.y - b.y;
-                    dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < LINK_DISTANCE) {
-                        ctx.strokeStyle = 'rgba(251, 191, 36, ' + (0.14 * (1 - dist / LINK_DISTANCE)).toFixed(3) + ')';
-                        ctx.beginPath();
-                        ctx.moveTo(a.x, a.y);
-                        ctx.lineTo(b.x, b.y);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
-            for (i = 0; i < particles.length; i += 1) {
-                a = particles[i];
-                ctx.beginPath();
-                ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            rafId = window.requestAnimationFrame(frame);
-        }
-
-        function canRun() {
-            return inView && !document.hidden && !reducedMotion.matches;
-        }
 
         function sync() {
-            if (canRun()) {
-                if (rafId === null) rafId = window.requestAnimationFrame(frame);
-            } else {
-                if (rafId !== null) {
-                    window.cancelAnimationFrame(rafId);
-                    rafId = null;
-                }
-                if (reducedMotion.matches) ctx.clearRect(0, 0, width, height);
-            }
+            var run = inView && !document.hidden && !reducedMotion.matches;
+            schematic.classList.toggle('is-paused', !run);
         }
-
-        resize();
-        seed();
 
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (entries) {
                 inView = entries[0].isIntersecting;
                 sync();
-            }, { threshold: 0 }).observe(hero);
+            }).observe(schematic);
         }
 
         document.addEventListener('visibilitychange', sync);
@@ -346,25 +284,17 @@
             reducedMotion.addListener(sync);
         }
 
-        window.addEventListener('resize', function () {
-            window.clearTimeout(resizeTimer);
-            resizeTimer = window.setTimeout(function () {
-                resize();
-                seed();
-            }, 150);
-        });
-
         sync();
     }
 
-    /* ==================== INIT ==================== */
     document.addEventListener('DOMContentLoaded', function () {
-        initNavbarScroll();
+        initHeader();
         initMobileMenu();
         initSmoothScroll();
-        initFormSubmit();
-        initProjectFilter();
+        initScrollSpy();
+        initForm();
+        initFilter();
         initSpecDrawer();
-        initParticles();
+        initSchematic();
     });
 })();
