@@ -3,675 +3,515 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mohammad Ahmad Alshahat | Designer & Developer</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="img.jpg">
+    <title>Mohammad Alshahat | Mechatronics Engineering Student</title>
+    <meta name="description" content="First-year Mechatronics Engineering student at Benha National University (Obour) building hardware-software systems, university tooling, and web platforms from Qalyubia, Egypt.">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/jpeg" href="img.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <!-- Navbar -->
- <!-- COOL SCROLLING HEADER -->
-<nav id="navbar">
-    <div class="nav-container">
-        <!-- Logo -->
-        <div class="logo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-            <div class="logo-circle">
-                MA
-            </div>
-            <div class="logo-name">
-                Mohammad <span class="highlight">Alshahat</span>
-            </div>
-        </div>
-
-        <!-- Desktop Navigation -->
-        <div class="nav-links">
-            <a href="#home" class="nav-link">Home</a>
-            <a href="#about" class="nav-link">About</a>
-            <a href="#services" class="nav-link">Services</a>
-            <a href="#projects" class="nav-link">Projects</a>
-            <a href="#skills" class="nav-link">Skills</a>
-            <a href="#contact" class="nav-link">Contact</a>
-        </div>
-
-        <!-- WhatsApp Button -->
-        <a href="https://wa.me/201055670946" target="_blank" class="whatsapp-btn">
-            <i class="fab fa-whatsapp"></i>
-            <span>Chat Now</span>
-        </a>
-
-        <!-- Mobile Toggle -->
-        <button class="mobile-toggle" onclick="toggleMobileMenu()">
-            <i class="fas fa-bars" id="menu-icon"></i>
-        </button>
-    </div>
-
-    <!-- Mobile Menu -->
-    <div id="mobile-menu" class="mobile-menu">
-        <a href="#home" onclick="toggleMobileMenu()" class="mobile-link">Home</a>
-        <a href="#about" onclick="toggleMobileMenu()" class="mobile-link">About</a>
-        <a href="#services" onclick="toggleMobileMenu()" class="mobile-link">Services</a>
-        <a href="#projects" onclick="toggleMobileMenu()" class="mobile-link">Projects</a>
-        <a href="#skills" onclick="toggleMobileMenu()" class="mobile-link">Skills</a>
-        <a href="#contact" onclick="toggleMobileMenu()" class="mobile-link">Contact</a>
-        
-        <a href="https://wa.me/201055670946" target="_blank" class="mobile-whatsapp-btn">
-            <i class="fab fa-whatsapp"></i> Open WhatsApp
-        </a>
-    </div>
-</nav>
-
-    <!-- Hero -->
-    <!-- PERFECT PROFESSIONAL HERO -->
-<section id="home" class="hero">
-    <canvas id="particle-canvas" class="particle-bg"></canvas>
-    
-    <div class="hero-content">
-        <!-- Small badge -->
-        <div class="hero-badge">
-            <span class="dot"></span>
-            Turn your me into our we • Open to projects
-        </div>
-
-        <!-- Main Name -->
-        <h1 class="hero-name">
-            Mohammad Ahmad<br>
-            <span class="highlight-name">Alshahat</span>
-        </h1>
-
-        <!-- Professional Tagline -->
-        <div class="hero-tagline" id="typing-text"></div>
-
-        <!-- Professional Description -->
-        <p class="hero-description">
-            I craft modern websites, logos, and visual designs with clean aesthetics and strong attention to detail. Skilled in HTML, CSS, JavaScript, photo editing, branding, Microsoft PowerPoint, Word, and professional writing — helping clients bring their ideas to life effectively.
-        </p>
-
-        <!-- CTA Buttons -->
-        <div class="hero-ctas">
-            <a href="#projects" class="btn-primary">
-                View My Work
-                <i class="fas fa-arrow-right"></i>
+    <nav id="navbar" aria-label="Primary">
+        <div class="nav-container">
+            <a href="#home" class="logo" aria-label="Mohammad Alshahat, back to top">
+                <span class="logo-mark">MA</span>
+                <span class="logo-name">Mohammad <span class="highlight">Alshahat</span></span>
             </a>
-            <a href="#contact" class="btn-secondary">
-                Let's Collaborate
+
+            <div class="nav-links">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#projects" class="nav-link">Projects</a>
+                <a href="#capabilities" class="nav-link">Capabilities</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+
+            <a href="https://wa.me/201055670946" target="_blank" rel="noopener" class="whatsapp-btn">
+                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                <span>WhatsApp</span>
+            </a>
+
+            <button type="button" class="mobile-toggle" id="mobile-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                <i class="fas fa-bars" id="menu-icon" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="mobile-menu">
+            <a href="#home" class="mobile-link">Home</a>
+            <a href="#about" class="mobile-link">About</a>
+            <a href="#projects" class="mobile-link">Projects</a>
+            <a href="#capabilities" class="mobile-link">Capabilities</a>
+            <a href="#contact" class="mobile-link">Contact</a>
+            <a href="https://wa.me/201055670946" target="_blank" rel="noopener" class="mobile-whatsapp-btn">
+                <i class="fab fa-whatsapp" aria-hidden="true"></i> Open WhatsApp
             </a>
         </div>
+    </nav>
 
-        <!-- Trust signals -->
-        <div class="hero-trust">
-            <div class="trust-item">
-                <i class="fas fa-check"></i>
-                Based in Qalyubia, Egypt
-            </div>
-            <div class="trust-item">
-                <i class="fas fa-check"></i>
-                Available for freelance & remote work
-            </div>
-        </div>
-    </div>
+    <main id="main">
 
-    <!-- Right side visual (you can replace the emoji with your photo later) -->
-    <div class="hero-visual">
-        <div class="visual-frame">
-            <div class="visual-inner">
-                <!-- Put your professional photo here later -->
-                <img src="656200407_2095475101310615_436047340726355968_n.jpg" alt="Mohammad Ahmad Alshahat - Designer & Web Developer" class="hero-photo">
-                <div class="status">Currently Available</div>
-            </div>
-        </div>
-    </div>
-</section>
-    <!-- About -->
-    <!-- PROFESSIONAL ABOUT ME SECTION -->
-<section id="about" class="about-section">
-    <div class="container">
-        <div class="section-header">
-            <h2>About Me</h2>
-            <p class="section-subtitle">Get to know the person behind the work</p>
-        </div>
+        <!-- Hero -->
+        <section id="home" class="hero">
+            <canvas id="particle-canvas" class="particle-bg" aria-hidden="true"></canvas>
 
-        <div class="about-grid">
-            <!-- Left: Text Content -->
-            <div class="about-text">
-                <p class="about-intro">
-I am Mohammad Ahmad Alshahat, a designer and web developer from Egypt with a passion for crafting clean, modern, and impactful digital experiences.                </p>
-                
-                <p>
-I specialize in building responsive websites and delivering complete visual solutions, including professional logo design, brand identity development, and photo editing. My expertise also extends to Microsoft PowerPoint, Word, and professional writing, allowing me to support clients with polished presentations and clear, well-structured documentation. This combination of design, development, and communication skills enables me to offer comprehensive solutions tailored to each client's unique needs.
+            <div class="hero-content">
+                <h1 class="hero-name">
+                    Mohammad Ahmad<br>
+                    <span class="highlight-name">Alshahat</span>
+                </h1>
 
+                <p class="hero-description">
+                    First-year Mechatronics Engineering student at Benha National University (Obour), building hardware-software systems, university tooling, and web platforms from Qalyubia, Egypt.
                 </p>
 
-                <p>
-              I am detail-oriented and committed to delivering high-quality work on time. Whether working with local Egyptian businesses or international clients, I take the time to understand each vision and turn it into polished, reliable results they can trust.
-                </p>
-
-                <!-- Quick Facts -->
-                <div class="quick-facts">
-                    <div class="fact-item">
-                        <span class="fact-number">2</span>
-                        <span class="fact-label">businesses</span>
-                    </div>
-                    <div class="fact-item">
-                        <span class="fact-number">🇪🇬</span>
-                        <span class="fact-label">Egypt</span>
-                    </div>
-                    <div class="fact-item">
-                        <span class="fact-number">15+</span>
-                        <span class="fact-label">Projects Completed</span>
-                    </div>
+                <div class="hero-ctas">
+                    <a href="#projects" class="btn-primary">See the projects</a>
+                    <a href="#contact" class="btn-secondary">Get in touch</a>
                 </div>
             </div>
 
-            <!-- Right: Visual / Personal Card -->
-            <div class="about-visual">
-                <div class="personal-card">
-                    <div class="personal-photo">
-                        <img src="img.jpg" alt="Mohammad Ahmad Alshahat">
+            <figure class="hero-visual">
+                <div class="visual-frame">
+                    <img src="656200407_2095475101310615_436047340726355968_n.jpg" alt="Portrait of Mohammad Ahmad Alshahat" class="hero-photo" decoding="async">
+                </div>
+                <figcaption>
+                    <table class="title-block">
+                        <tbody>
+                            <tr><th scope="row">Name</th><td>Mohammad Ahmad Alshahat</td></tr>
+                            <tr><th scope="row">Program</th><td>Mechatronics Engineering, year 1</td></tr>
+                            <tr><th scope="row">University</th><td>Benha National University, Obour</td></tr>
+                            <tr><th scope="row">Based in</th><td>Qalyubia, Egypt</td></tr>
+                        </tbody>
+                    </table>
+                </figcaption>
+            </figure>
+        </section>
+
+        <!-- About -->
+        <section id="about" class="about-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>About</h2>
+                    <p class="section-subtitle">Where firmware, electronics, and software have to agree with each other.</p>
+                </div>
+
+                <div class="about-grid">
+                    <div class="about-text">
+                        <p class="about-intro">
+                            I study Mechatronics Engineering at Benha National University in Obour, and most of what I build sits between a motor and a browser.
+                        </p>
+                        <p>
+                            On the software side, I built the E-BNU portal that BNU's administration approved for lectures, sheets, deadlines, grading, Q&amp;A, and QR-code attendance. I am now designing a multi-tenant system for high school teachers in Egypt that has outgrown its first Firebase setup.
+                        </p>
+                        <p>
+                            On the hardware side, I build robots and prototypes: a Bluetooth-controlled tracked sumo robot, a BLE catapult with an eight-person BNU team, and a computer-vision traffic intersection that reacts to ambulances and elderly pedestrians.
+                        </p>
+
+                        <dl class="quick-facts">
+                            <div class="fact-item">
+                                <dt class="fact-label">Projects listed</dt>
+                                <dd class="fact-number">5</dd>
+                            </div>
+                            <div class="fact-item">
+                                <dt class="fact-label">Shipped</dt>
+                                <dd class="fact-number">2</dd>
+                            </div>
+                            <div class="fact-item">
+                                <dt class="fact-label">Largest team</dt>
+                                <dd class="fact-number">8</dd>
+                            </div>
+                        </dl>
                     </div>
-                    <div class="personal-info">
-                        <h3>Mohammad Ahmad Alshahat</h3>
-                        <p class="role">Designer &amp; Web Developer</p>
-                        
-                        <div class="info-list">
-                            <div class="info-row">
-                                <span class="info-label">Location</span>
-                                <span class="info-value">Egypt</span>
+
+                    <div class="about-visual">
+                        <div class="personal-card">
+                            <div class="personal-photo">
+                                <img src="img.jpg" alt="Mohammad Ahmad Alshahat" loading="lazy" decoding="async">
                             </div>
-                            <div class="info-row">
-                                <span class="info-label">Main Skill</span>
-                                <span class="info-value">HTML</span>
-                            </div>
-                            <div class="info-row">
-                                <span class="info-label">Languages</span>
-                                <span class="info-value">Arabic, English</span>
-                            </div>
-                            <div class="info-row">
-                                <span class="info-label">Status</span>
-                                <span class="info-value available">Available for Freelance</span>
+                            <div class="personal-info">
+                                <h3>Mohammad Ahmad Alshahat</h3>
+                                <p class="role">Mechatronics Engineering student</p>
+
+                                <div class="info-list">
+                                    <div class="info-row">
+                                        <span class="info-label">Location</span>
+                                        <span class="info-value">Qalyubia, Egypt</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Studying</span>
+                                        <span class="info-value">BNU, Obour</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Focus</span>
+                                        <span class="info-value">Embedded, web systems, vision</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Languages</span>
+                                        <span class="info-value">Arabic, English</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</section>
-    <!-- PROFESSIONAL SERVICES SECTION -->
-<section id="services" class="services-section">
-    <div class="container">
-        <div class="section-header">
-            <h2>My Services</h2>
-            <p class="section-subtitle">I help clients bring their ideas to life with high-quality digital solutions</p>
-        </div>
+        </section>
 
-        <div class="services-grid">
-            
-            <!-- Service 1 -->
-            <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-code"></i>
+        <!-- Projects -->
+        <section id="projects" class="projects-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Projects</h2>
+                    <p class="section-subtitle">Five builds across robotics, computer vision, and university systems. Open the specs on any card for the parts list or architecture notes.</p>
                 </div>
-                <h3>Website Development</h3>
-                <p class="service-desc">
-                    I build fast, responsive, and modern websites using HTML, CSS, and JavaScript. 
-                    Clean code, smooth animations, and excellent user experience — perfect for personal portfolios, business sites, and landing pages.
-                </p>
-                <ul class="service-features">
-                    <li>Custom &amp; Responsive Design</li>
-                    <li>Fast Loading Performance</li>
-                    <li>Mobile-First Approach</li>
-                </ul>
-                <a href="#contact" class="service-link">Start a Website Project →</a>
+
+                <div class="filter-bar" role="group" aria-label="Filter projects by category">
+                    <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All <span class="count">5</span></button>
+                    <button type="button" class="filter-pill" data-filter="robotics" aria-pressed="false">Robotics &amp; CV <span class="count">3</span></button>
+                    <button type="button" class="filter-pill" data-filter="systems" aria-pressed="false">Systems &amp; Portals <span class="count">2</span></button>
+                </div>
+                <p class="filter-status" id="filter-status" role="status" aria-live="polite">Showing 5 of 5 projects</p>
+
+                <div class="projects-grid" id="projects-grid">
+
+                    <!-- E-BNU -->
+                    <article class="project-card" data-category="systems">
+                        <div class="project-head">
+                            <span class="project-category">Systems &amp; Portals</span>
+                            <span class="status-badge status-shipped">Shipped</span>
+                        </div>
+                        <h3>E-BNU Student &amp; Faculty Portal</h3>
+                        <p class="project-desc">
+                            Institutional portal approved by BNU administration for lectures, sheets, deadlines, grading, Q&amp;A, and QR-code attendance.
+                        </p>
+                        <ul class="project-tags">
+                            <li>Web platform</li>
+                            <li>QR attendance</li>
+                            <li>Grading</li>
+                        </ul>
+                        <div class="project-actions">
+                            <button type="button" class="spec-btn" aria-haspopup="dialog">View specs</button>
+                            <a class="project-link" href="https://misr-gate.online/E-BNU" target="_blank" rel="noopener">misr-gate.online/E-BNU <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                        </div>
+                        <div class="spec-source" hidden>
+                            <dl class="spec-list">
+                                <div><dt>Scope</dt><dd>Student and faculty portal for Benha National University.</dd></div>
+                                <div><dt>Modules</dt><dd>Lectures, sheets, deadlines, grading, Q&amp;A, QR-code attendance.</dd></div>
+                                <div><dt>Approval</dt><dd>Approved by BNU administration for institutional use.</dd></div>
+                                <div><dt>Architecture</dt><dd>Student and faculty roles share one portal, so course material, deadlines, grading, Q&amp;A, and attendance live in the same system.</dd></div>
+                                <div><dt>Live at</dt><dd><a href="https://misr-gate.online/E-BNU" target="_blank" rel="noopener">misr-gate.online/E-BNU</a></dd></div>
+                            </dl>
+                        </div>
+                    </article>
+
+                    <!-- Teachers System -->
+                    <article class="project-card" data-category="systems">
+                        <div class="project-head">
+                            <span class="project-category">Systems &amp; Portals</span>
+                            <span class="status-badge status-architecture">In Architecture</span>
+                        </div>
+                        <h3>Dynamic Tutoring-Center System</h3>
+                        <p class="project-desc">
+                            Multi-tenant platform for high school teachers in Egypt, being re-architected beyond Firebase Spark limits toward custom domains, a Postgres/Supabase-style backend, and tiered EGP pricing.
+                        </p>
+                        <ul class="project-tags">
+                            <li>Multi-tenant</li>
+                            <li>Postgres</li>
+                            <li>Custom domains</li>
+                        </ul>
+                        <div class="project-actions">
+                            <button type="button" class="spec-btn" aria-haspopup="dialog">View specs</button>
+                        </div>
+                        <div class="spec-source" hidden>
+                            <dl class="spec-list">
+                                <div><dt>Also called</dt><dd>Teachers System</dd></div>
+                                <div><dt>Scope</dt><dd>One platform serving many high school teachers and tutoring centers in Egypt, each as its own tenant.</dd></div>
+                                <div><dt>Why re-architect</dt><dd>The first version hit the limits of the Firebase Spark plan.</dd></div>
+                                <div><dt>Direction</dt><dd>Custom domains per tenant, a relational backend in the Postgres/Supabase style, and tiered pricing in EGP.</dd></div>
+                                <div><dt>Stage</dt><dd>Architecture. Not yet shipped.</dd></div>
+                            </dl>
+                        </div>
+                    </article>
+
+                    <!-- Smart Traffic -->
+                    <article class="project-card" data-category="robotics">
+                        <div class="project-head">
+                            <span class="project-category">Robotics &amp; CV</span>
+                            <span class="status-badge status-prototype">Prototype</span>
+                        </div>
+                        <h3>Smart Traffic Intersection (CV Prototype)</h3>
+                        <p class="project-desc">
+                            Computer vision that detects ambulances and elderly pedestrians and uses them to drive Arduino-controlled signals, with a standalone Raspberry Pi 5 and Hailo-8L path.
+                        </p>
+                        <ul class="project-tags">
+                            <li>Computer vision</li>
+                            <li>Arduino</li>
+                            <li>Raspberry Pi 5</li>
+                            <li>Hailo-8L</li>
+                        </ul>
+                        <div class="project-actions">
+                            <button type="button" class="spec-btn" aria-haspopup="dialog">View specs</button>
+                        </div>
+                        <div class="spec-source" hidden>
+                            <dl class="spec-list">
+                                <div><dt>Detects</dt><dd>Ambulances and elderly pedestrians.</dd></div>
+                                <div><dt>Acts on</dt><dd>Arduino-controlled traffic signals driven by the detection results.</dd></div>
+                                <div><dt>Standalone path</dt><dd>Raspberry Pi 5 with a <span class="part">Hailo-8L</span> accelerator, so the vision pipeline runs on the device.</dd></div>
+                                <div><dt>Stage</dt><dd>Prototype.</dd></div>
+                            </dl>
+                        </div>
+                    </article>
+
+                    <!-- Catapult -->
+                    <article class="project-card" data-category="robotics">
+                        <div class="project-head">
+                            <span class="project-category">Robotics &amp; CV</span>
+                            <span class="status-badge status-testing">In Field Testing</span>
+                        </div>
+                        <h3>BLE Motorized Robotic Catapult</h3>
+                        <p class="project-desc">
+                            Eight-person BNU team build, controlled over BLE from an ESP32 and driven by a 12V encoder gear motor.
+                        </p>
+                        <ul class="project-tags">
+                            <li>ESP32</li>
+                            <li>BLE</li>
+                            <li>Motor control</li>
+                            <li>Team of 8</li>
+                        </ul>
+                        <div class="project-actions">
+                            <button type="button" class="spec-btn" aria-haspopup="dialog">View specs</button>
+                        </div>
+                        <div class="spec-source" hidden>
+                            <dl class="spec-list">
+                                <div><dt>Team</dt><dd>Eight students at BNU.</dd></div>
+                                <div><dt>Controller</dt><dd><span class="part">30-pin ESP32 DevKit V1</span>, controlled over BLE.</dd></div>
+                                <div><dt>Actuator</dt><dd><span class="part">JGA25-370</span> 12V DC encoder gear motor.</dd></div>
+                                <div><dt>Motor driver</dt><dd><span class="part">L298N</span></dd></div>
+                                <div><dt>Power</dt><dd>Two <span class="part">LM2596</span> buck converters, fed from 2S or 4S 18650 packs.</dd></div>
+                                <div><dt>Stage</dt><dd>Field testing.</dd></div>
+                            </dl>
+                        </div>
+                    </article>
+
+                    <!-- Hanafy -->
+                    <article class="project-card" data-category="robotics">
+                        <div class="project-head">
+                            <span class="project-category">Robotics &amp; CV</span>
+                            <span class="status-badge status-shipped">Shipped / Active</span>
+                        </div>
+                        <h3>Hanafy / 7amafy Tracked Mini-Sumo Robot</h3>
+                        <p class="project-desc">
+                            Tracked mini-sumo robot on an ATmega328P with an L298N motor driver and HC-05 Bluetooth control.
+                        </p>
+                        <ul class="project-tags">
+                            <li>ATmega328P</li>
+                            <li>HC-05</li>
+                            <li>Tracked chassis</li>
+                        </ul>
+                        <div class="project-actions">
+                            <button type="button" class="spec-btn" aria-haspopup="dialog">View specs</button>
+                        </div>
+                        <div class="spec-source" hidden>
+                            <dl class="spec-list">
+                                <div><dt>Class</dt><dd>Tracked mini-sumo robot.</dd></div>
+                                <div><dt>Controller</dt><dd><span class="part">ATmega328P</span></dd></div>
+                                <div><dt>Motor driver</dt><dd><span class="part">L298N</span></dd></div>
+                                <div><dt>Control link</dt><dd><span class="part">HC-05</span> Bluetooth module.</dd></div>
+                                <div><dt>Handle</dt><dd><span class="part">@7anafyyy1</span></dd></div>
+                                <div><dt>Stage</dt><dd>Shipped and still active.</dd></div>
+                            </dl>
+                        </div>
+                    </article>
+
+                </div>
             </div>
+        </section>
 
-            <!-- Service 2 -->
-            <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-palette"></i>
+        <!-- Capabilities -->
+        <section id="capabilities" class="capabilities-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Capabilities</h2>
+                    <p class="section-subtitle">What I work with, grouped by the projects where I use it.</p>
                 </div>
-                <h3>Logo &amp; Brand Identity</h3>
-                <p class="service-desc">
-                    Professional logo design and complete brand identity packages. I create unique, memorable visuals that represent your business perfectly and work across all platforms.
-                </p>
-                <ul class="service-features">
-                    <li>Logo Design &amp; Variations</li>
-                    <li>Color Palette &amp; Typography</li>
-                    <li>Brand Guidelines</li>
-                </ul>
-                <a href="#contact" class="service-link">Build My Brand →</a>
-            </div>
 
-            <!-- Service 3 -->
-            <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-image"></i>
+                <div class="capabilities-grid">
+                    <div class="capability-group">
+                        <h3>Embedded &amp; Robotics</h3>
+                        <ul>
+                            <li>ESP32 with BLE control</li>
+                            <li>Arduino and ATmega328P firmware</li>
+                            <li>DC motors with encoders, L298N drivers</li>
+                            <li>HC-05 Bluetooth links</li>
+                            <li>Power design with LM2596 buck converters and 18650 packs</li>
+                        </ul>
+                    </div>
+
+                    <div class="capability-group">
+                        <h3>Full-Stack &amp; Web</h3>
+                        <ul>
+                            <li>HTML, CSS, and JavaScript</li>
+                            <li>Institutional portals with roles, grading, and QR attendance</li>
+                            <li>Multi-tenant backend design</li>
+                            <li>Postgres/Supabase-style data models</li>
+                            <li>Firebase, and where its free tier stops working</li>
+                        </ul>
+                    </div>
+
+                    <div class="capability-group">
+                        <h3>CAD &amp; Vision</h3>
+                        <ul>
+                            <li>Computer vision for detecting vehicles and pedestrians</li>
+                            <li>Edge inference on Raspberry Pi 5 with Hailo-8L</li>
+                            <li>Mechanical CAD for robot chassis and mounts</li>
+                            <li>Vision output wired into physical signals</li>
+                        </ul>
+                    </div>
                 </div>
-                <h3>Photo Editing &amp; Graphics</h3>
-                <p class="service-desc">
-                    High-quality photo retouching, social media graphics, banners, and visual content. I make your images and designs look polished, professional, and eye-catching.
-                </p>
-                <ul class="service-features">
-                    <li>Professional Retouching</li>
-                    <li>Social Media Visuals</li>
-                    <li>Banners &amp; Marketing Materials</li>
-                </ul>
-                <a href="#contact" class="service-link">Enhance My Visuals →</a>
             </div>
+        </section>
 
-            <!-- New Service 4 - Added for better impression -->
-            <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-file-powerpoint"></i>
+        <!-- Contact -->
+        <section id="contact" class="contact-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Contact</h2>
+                    <p class="section-subtitle">Questions about a project, a collaboration idea, or a build you want help with. WhatsApp is the fastest way to reach me.</p>
                 </div>
-                <h3>Presentation Design</h3>
-                <p class="service-desc">
-                    I design professional and impactful PowerPoint presentations that capture attention. Perfect for business pitches, student projects, or company reports.
-                </p>
-                <ul class="service-features">
-                    <li>Modern Slide Design</li>
-                    <li>Visual Storytelling</li>
-                    <li>Animation &amp; Transitions</li>
-                </ul>
-                <a href="#contact" class="service-link">Create My Presentation →</a>
-            </div>
 
+                <div class="contact-content">
+                    <div class="contact-form-container">
+                        <form action="https://formsubmit.co/mohammadalshahat2207@gmail.com" method="POST" class="contact-form">
+                            <!-- FormSubmit configuration. script.js upgrades _next to an absolute URL at runtime. -->
+                            <input type="hidden" name="_next" value="./thankyou.html">
+                            <input type="hidden" name="_subject" value="New message from portfolio">
+                            <input type="hidden" name="_captcha" value="false">
+                            <input type="hidden" name="_template" value="table">
+                            <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                            <div class="form-row">
+                                <div class="field">
+                                    <label for="name">Name</label>
+                                    <input type="text" id="name" name="name" autocomplete="name" required>
+                                </div>
+                                <div class="field">
+                                    <label for="email">Email</label>
+                                    <input type="email" id="email" name="email" autocomplete="email" required>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label for="topic">Topic</label>
+                                <input type="text" id="topic" name="topic" placeholder="Robotics build, web platform, collaboration" required>
+                            </div>
+
+                            <div class="field">
+                                <label for="message">Message</label>
+                                <textarea id="message" name="message" rows="6" required></textarea>
+                            </div>
+
+                            <button type="submit" class="submit-btn">
+                                Send message
+                                <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <aside class="contact-info">
+                        <div class="info-card">
+                            <h3>Direct contact</h3>
+
+                            <div class="contact-option">
+                                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                                <div>
+                                    <span class="option-label">WhatsApp</span>
+                                    <a href="https://wa.me/201055670946" target="_blank" rel="noopener" class="option-value">+20 105 567 0946</a>
+                                </div>
+                            </div>
+
+                            <div class="contact-option">
+                                <i class="fas fa-envelope" aria-hidden="true"></i>
+                                <div>
+                                    <span class="option-label">Email</span>
+                                    <a href="mailto:mohammadalshahat2207@gmail.com" class="option-value">mohammadalshahat2207@gmail.com</a>
+                                </div>
+                            </div>
+
+                            <div class="contact-option">
+                                <i class="fas fa-location-dot" aria-hidden="true"></i>
+                                <div>
+                                    <span class="option-label">Location</span>
+                                    <span class="option-value">Qalyubia, Egypt</span>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Spec drawer -->
+    <dialog id="spec-dialog" class="spec-dialog" aria-labelledby="spec-title">
+        <div class="spec-panel">
+            <div class="spec-header">
+                <div>
+                    <span class="status-badge" id="spec-status"></span>
+                    <h3 id="spec-title"></h3>
+                </div>
+                <button type="button" class="spec-close" id="spec-close" aria-label="Close specifications">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="spec-body" id="spec-body"></div>
         </div>
-    </div>
-</section>      
-    <!-- FEATURED PROJECTS - CLEAN & PROFESSIONAL -->
-<section id="projects" class="projects-section">
-    <div class="container">
-        <div class="section-header">
-            <h2>Featured Projects</h2>
-            <p class="section-subtitle">Selected works showcasing my design and development skills</p>
-        </div>
+    </dialog>
 
-        <div class="projects-grid">
-            
-            <!-- Project 1 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <div class="project-placeholder">🌐</div>
-                </div>
-                <div class="project-info">
-                    <div class="project-category">Web Development</div>
-                    <h3>Personal Portfolio 2026</h3>
-                    <p class="project-desc">
-                        Modern dark-themed portfolio website with smooth animations, particle background, and professional layout. Built with pure HTML, CSS, and JavaScript.
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <div class="footer-logo">
+                        <span class="logo-mark">MA</span>
+                        <span class="footer-name">Mohammad Alshahat</span>
+                    </div>
+                    <p class="footer-tagline">
+                        Mechatronics Engineering student at Benha National University, building hardware-software systems from Qalyubia, Egypt.
                     </p>
-                    <div class="project-tags">
-                        <span>HTML5</span>
-                        <span>CSS3</span>
-                        <span>JavaScript</span>
-                        <span>Animations</span>
-                    </div>
+                </div>
+
+                <nav class="footer-links" aria-label="Footer">
+                    <h4>Sections</h4>
+                    <a href="#about">About</a>
+                    <a href="#projects">Projects</a>
+                    <a href="#capabilities">Capabilities</a>
+                    <a href="#contact">Contact</a>
+                </nav>
+
+                <div class="footer-contact">
+                    <h4>Reach me</h4>
+                    <a href="https://wa.me/201055670946" target="_blank" rel="noopener" class="footer-whatsapp">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp
+                    </a>
+                    <a href="mailto:mohammadalshahat2207@gmail.com" class="footer-email">
+                        <i class="fas fa-envelope" aria-hidden="true"></i> mohammadalshahat2207@gmail.com
+                    </a>
                 </div>
             </div>
 
-            <!-- Project 2 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <div class="project-placeholder">☕</div>
-                </div>
-                <div class="project-info">
-                    <div class="project-category">Branding &amp; Design</div>
-                    <h3>Eagle Cafe Brand Identity</h3>
-                    <p class="project-desc">
-                        Complete branding project including logo design, color system, and simple landing page for a local Egyptian cafe. Focused on creating a warm and premium feel.
-                    </p>
-                    <div class="project-tags">
-                        <span>Logo Design</span>
-                        <span>Branding</span>
-                        <span>Figma</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Project 3 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <div class="project-placeholder">📸</div>
-                </div>
-                <div class="project-info">
-                    <div class="project-category">Photo Editing</div>
-                    <h3>Professional Photo Retouching</h3>
-                    <p class="project-desc">
-                        High-quality before &amp; after photo editing work for social media and client projects. Clean retouching with attention to lighting and details.
-                    </p>
-                    <div class="project-tags">
-                        <span>Photoshop</span>
-                        <span>Photo Retouching</span>
-                        <span>Graphics</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Project 4 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <div class="project-placeholder">📊</div>
-                </div>
-                <div class="project-info">
-                    <div class="project-category">Presentation Design</div>
-                    <h3>Business Presentation Design</h3>
-                    <p class="project-desc">
-                        Modern and visually engaging PowerPoint presentations designed for business pitches, student projects, and professional reports.
-                    </p>
-                    <div class="project-tags">
-                        <span>PowerPoint</span>
-                        <span>Visual Storytelling</span>
-                        <span>Slide Design</span>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="projects-footer">
-            <p class="coming-soon">More real client projects will be added soon...</p>
-            <a href="#contact" class="more-projects-btn">
-                Interested in working together? Let's talk
-                <i class="fas fa-arrow-right"></i>
-            </a>
-        </div>
-    </div>
-</section>
-
-</section>
-    <!-- PROFESSIONAL SKILLS & TOOLS SECTION -->
-<section id="skills" class="skills-section">
-    <div class="container">
-        <div class="section-header">
-            <h2>Skills &amp; Tools</h2>
-            <p class="section-subtitle">Technologies and tools I use to bring ideas to life</p>
-        </div>
-
-        <div class="skills-container">
-            
-            <!-- Main Skills -->
-            <div class="skills-group">
-                <h3 class="group-title">Core Skills</h3>
-                <div class="skills-grid">
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fab fa-html5"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">HTML5</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 95%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fab fa-css3-alt"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">CSS3</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 90%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fab fa-js"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">JavaScript</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 85%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fas fa-palette"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">Logo &amp; Brand Design</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 92%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-
-            <!-- Design & Creative Tools -->
-            <div class="skills-group">
-                <h3 class="group-title">Design &amp; Creative</h3>
-                <div class="skills-grid">
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fas fa-image"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">Photo Editing &amp; Retouching</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 88%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fas fa-file-powerpoint"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">PowerPoint Presentations</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 90%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fas fa-file-word"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">Microsoft Word</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 85%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fas fa-pen"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">Professional Writing</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 80%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Additional Skills -->
-            <div class="skills-group">
-                <h3 class="group-title">Additional Strengths</h3>
-                <div class="skills-grid">
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fas fa-mobile-alt"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">Responsive Design</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 93%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fas fa-lightbulb"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">Fast Learning</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 95%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-item">
-                        <div class="skill-icon"><i class="fas fa-users"></i></div>
-                        <div class="skill-info">
-                            <span class="skill-name">Client Communication</span>
-                            <div class="skill-bar">
-                                <div class="skill-progress" style="width: 82%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-    <!-- LET'S WORK TOGETHER - PREMIUM CONTACT SECTION -->
-<section id="contact" class="contact-section">
-    <div class="container">
-        <div class="contact-header">
-            <h2>Let's Work Together</h2>
-            <p class="contact-subtitle">
-                Ready to bring your idea to life? I'm currently available for new projects.<br>
-                Whether you need a website, logo, branding, or presentation — I'm here to help.
-            </p>
-        </div>
-
-        <div class="contact-content">
-            <!-- Contact Form -->
-            <div class="contact-form-container">
-                <form action="https://formsubmit.co/mohammadalshahat2207@gmail.com" method="POST" class="contact-form">
-    <!-- FormSubmit Configuration -->
-    <input type="hidden" name="_next" value="https://yourwebsite.com/thankyou.html">
-    <input type="hidden" name="_subject" value="New Project Inquiry from Portfolio">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="hidden" name="_template" value="table">
-    
-    <!-- Auto-response to user -->
-    <input type="hidden" name="_autoresponse" value="Thank you for reaching out! I've received your message and will get back to you within 24 hours. Looking forward to working with you! - Mohammad">
-    
-    <div class="form-row">
-        <input type="text" name="name" placeholder="Your Full Name" required>
-        <input type="email" name="email" placeholder="Your Email Address" required>
-    </div>
-    
-    <input type="text" name="project_type" placeholder="Project Type (e.g., Website, Logo, Presentation)" required>
-    
-    <textarea name="message" rows="6" placeholder="Tell me about your project, goals, and timeline..." required></textarea>
-    
-    <button type="submit" class="submit-btn">
-        Send Message
-        <i class="fas fa-paper-plane"></i>
-    </button>
-</form>
-            </div>
-            <!-- Contact Info Sidebar -->
-            <div class="contact-info">
-                <div class="info-card">
-                    <h3>Quick Contact</h3>
-                    
-                    <div class="contact-option">
-                        <i class="fab fa-whatsapp"></i>
-                        <div>
-                            <span class="option-label">WhatsApp</span>
-                            <a href="https://wa.me/201055670946" target="_blank" class="option-value">+20 105 567 0946</a>
-                        </div>
-                    </div>
-                    
-                    <div class="contact-option">
-                        <i class="fas fa-envelope"></i>
-                        <div>
-                            <span class="option-label">Email</span>
-                            <a href="mailto:mohammadalshahat2207@gmail.com" class="option-value">mohammadalshahat2207@gmail.com</a>
-                        </div>
-                    </div>
-                    
-                    <div class="contact-option">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <div>
-                            <span class="option-label">Location</span>
-                            <span class="option-value">Egypt</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="response-info">
-                    <h4>Response Time</h4>
-                    <p>I usually reply within <strong>24 hours</strong> during business days.</p>
-                </div>
-
-                <div class="trust-badges">
-                    <div class="badge">
-                        <i class="fas fa-check-circle"></i>
-                        Professional &amp; Reliable
-                    </div>
-                    <div class="badge">
-                        <i class="fas fa-clock"></i>
-                        On-time Delivery
-                    </div>
-                </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Mohammad Ahmad Alshahat. All rights reserved.</p>
             </div>
         </div>
-    </div>
-</section>
-    <!-- PROFESSIONAL FOOTER -->
-<footer class="footer">
-    <div class="footer-container">
-        <div class="footer-content">
-            
-            <!-- Left Side -->
-            <div class="footer-left">
-                <div class="footer-logo">
-                    <span class="logo-circle">MA</span>
-                    <span class="footer-name">Mohammad Alshahat</span>
-                </div>
-                <p class="footer-tagline">
-                     Web Developer<br>
-                 Creating impactful digital experiences with precision and purpose.
-                </p>
-            </div>
+    </footer>
 
-            <!-- Quick Links -->
-            <div class="footer-links">
-                <h4>Quick Navigation</h4>
-                <a href="#home">Home</a>
-                <a href="#about">About</a>
-                <a href="#services">Services</a>
-                <a href="#projects">Projects</a>
-                <a href="#skills">Skills</a>
-                <a href="#contact">Contact</a>
-            </div>
-
-            <!-- Services -->
-            <div class="footer-links">
-                <h4>My Services</h4>
-                <a href="#services">Website Development</a>
-                <a href="#services">Logo &amp; Branding</a>
-                <a href="#services">Photo Editing</a>
-                <a href="#services">Presentation Design</a>
-            </div>
-
-            <!-- Contact -->
-            <div class="footer-contact">
-                <h4>Let's Connect</h4>
-                <a href="https://wa.me/201055670946" target="_blank" class="footer-whatsapp">
-                    <i class="fab fa-whatsapp"></i> WhatsApp
-                </a>
-                <a href="mailto:mohammadalshahat2207@gmail.com" class="footer-email">
-                    <i class="fas fa-envelope"></i> Email Me
-                </a>
-            </div>
-        </div>
-
-        <!-- Bottom Bar -->
-        <div class="footer-bottom">
-            <p class="copyright">
-                © 2026 Mohammad Ahmad Alshahat. All Rights Reserved.
-            </p>
-            <p class="made-with">
-                Made with <span class="heart">❤️</span> 
-            </p>
-        </div>
-    </div>
-</footer>
     <script src="script.js"></script>
 </body>
 </html>
