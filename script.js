@@ -1,17 +1,65 @@
 (function () {
     'use strict';
 
+    var root = document.documentElement;
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var heroInView = true;
+    var heroListeners = [];
 
-    /* ---------- Header: border strengthens after scrolling ---------- */
-    function initHeader() {
-        var header = document.getElementById('site-header');
-        if (!header) return;
+    function onHeroVisibilityChange(fn) {
+        heroListeners.push(fn);
+    }
+
+    function notifyHero() {
+        heroListeners.forEach(function (fn) { fn(); });
+    }
+
+    function listenReducedMotion(fn) {
+        if (reducedMotion.addEventListener) {
+            reducedMotion.addEventListener('change', fn);
+        } else if (reducedMotion.addListener) {
+            reducedMotion.addListener(fn);
+        }
+    }
+
+    /* ---------- Theme toggle (dark by default, choice is remembered) ---------- */
+    function initTheme() {
+        var button = document.getElementById('theme-toggle');
+        var icon = document.getElementById('theme-icon');
+        var meta = document.getElementById('meta-theme-color');
+        if (!button || !icon) return;
+
+        function render() {
+            var dark = root.getAttribute('data-theme') !== 'light';
+            icon.classList.toggle('fa-sun', dark);
+            icon.classList.toggle('fa-moon', !dark);
+            button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+            if (meta) meta.setAttribute('content', dark ? '#0b0f14' : '#f5f7fa');
+        }
+
+        button.addEventListener('click', function () {
+            var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            root.setAttribute('data-theme', next);
+            try {
+                localStorage.setItem('theme', next);
+            } catch (err) { /* storage unavailable, theme still applies for this visit */ }
+            render();
+        });
+
+        render();
+    }
+
+    /* ---------- Header: scroll progress bar ---------- */
+    function initScrollProgress() {
+        var bar = document.getElementById('scroll-progress');
+        if (!bar) return;
 
         var ticking = false;
 
         function update() {
-            header.classList.toggle('is-scrolled', window.scrollY > 8);
+            var max = document.documentElement.scrollHeight - window.innerHeight;
+            var ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+            bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
             ticking = false;
         }
 
@@ -22,6 +70,7 @@
             }
         }, { passive: true });
 
+        window.addEventListener('resize', update);
         update();
     }
 
@@ -116,6 +165,176 @@
         });
     }
 
+    /* ---------- Reveal on scroll ---------- */
+    function initReveal() {
+        var items = document.querySelectorAll('.reveal');
+        if (!items.length) return;
+
+        function show(el) {
+            el.classList.add('is-visible');
+            // Clear the stagger delay afterwards so hover transitions stay instant.
+            window.setTimeout(function () { el.style.transitionDelay = ''; }, 900);
+        }
+
+        if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+            items.forEach(show);
+            return;
+        }
+
+        document.querySelectorAll('.projects-grid .reveal, .capabilities-grid .reveal').forEach(function (el, i) {
+            el.style.transitionDelay = ((i % 3) * 80) + 'ms';
+        });
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                show(entry.target);
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        items.forEach(function (el) { observer.observe(el); });
+    }
+
+    /* ---------- Hero visibility (drives rotator, status chip) ---------- */
+    function initHeroObserver() {
+        var hero = document.getElementById('home');
+        if (!hero || !('IntersectionObserver' in window)) return;
+
+        new IntersectionObserver(function (entries) {
+            heroInView = entries[0].isIntersecting;
+            notifyHero();
+        }).observe(hero);
+
+        document.addEventListener('visibilitychange', notifyHero);
+    }
+
+    function canAnimate() {
+        return heroInView && !document.hidden && !reducedMotion.matches;
+    }
+
+    /* Swaps content on a timer with a short fade; only ticks while visible. */
+    function cycle(el, count, intervalMs, apply) {
+        var index = 0;
+        var timer = null;
+
+        function step() {
+            index = (index + 1) % count;
+            el.classList.add('is-swapping');
+            window.setTimeout(function () {
+                apply(index);
+                el.classList.remove('is-swapping');
+            }, 260);
+        }
+
+        function sync() {
+            if (canAnimate()) {
+                if (timer === null) timer = window.setInterval(step, intervalMs);
+            } else if (timer !== null) {
+                window.clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        onHeroVisibilityChange(sync);
+        listenReducedMotion(sync);
+        sync();
+    }
+
+    /* ---------- Rotating role line ---------- */
+    function initRotator() {
+        var el = document.getElementById('rotator');
+        if (!el) return;
+
+        var phrases = (el.getAttribute('data-phrases') || '').split('|').filter(Boolean);
+        if (phrases.length < 2) return;
+
+        // Start on the first phrase so the first swap is visible.
+        el.textContent = phrases[0];
+        cycle(el, phrases.length, 2800, function (i) {
+            el.textContent = phrases[i];
+        });
+    }
+
+    /* ---------- Project status chip on the hero photo ---------- */
+    function initStatusChip() {
+        var chip = document.getElementById('status-chip');
+        var name = document.getElementById('chip-name');
+        var badge = document.getElementById('chip-badge');
+        var cards = document.querySelectorAll('.project-card');
+        if (!chip || !name || !badge || cards.length < 2) return;
+
+        function apply(i) {
+            var card = cards[i];
+            var cardBadge = card.querySelector('.status-badge');
+            name.textContent = card.getAttribute('data-short') || '';
+            badge.className = cardBadge.className;
+            badge.id = 'chip-badge';
+            badge.textContent = cardBadge.textContent;
+        }
+
+        apply(0);
+        cycle(chip, cards.length, 3000, apply);
+    }
+
+    /* ---------- Count-up stats ---------- */
+    function initCountUp() {
+        var items = document.querySelectorAll('[data-count]');
+        if (!items.length || reducedMotion.matches || !('IntersectionObserver' in window)) return;
+
+        function run(el) {
+            var target = parseInt(el.getAttribute('data-count'), 10);
+            var start = null;
+            var duration = 900;
+
+            function frame(now) {
+                if (start === null) start = now;
+                var t = Math.min((now - start) / duration, 1);
+                var eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = String(Math.round(target * eased));
+                if (t < 1) window.requestAnimationFrame(frame);
+            }
+
+            el.textContent = '0';
+            window.requestAnimationFrame(frame);
+        }
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                run(entry.target);
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0.6 });
+
+        items.forEach(function (el) { observer.observe(el); });
+    }
+
+    /* ---------- Marquee: paused while off-screen ---------- */
+    function initMarquee() {
+        var marquee = document.getElementById('marquee');
+        if (!marquee || !('IntersectionObserver' in window)) return;
+
+        new IntersectionObserver(function (entries) {
+            marquee.classList.toggle('is-paused', !entries[0].isIntersecting);
+        }).observe(marquee);
+    }
+
+    /* ---------- Cursor highlight on project cards (mouse only) ---------- */
+    function initCardSpotlight() {
+        var grid = document.getElementById('projects-grid');
+        if (!grid) return;
+
+        grid.addEventListener('pointermove', function (event) {
+            if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+            var card = event.target.closest('.project-card');
+            if (!card) return;
+            var rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
+            card.style.setProperty('--my', (event.clientY - rect.top) + 'px');
+        });
+    }
+
     /* ---------- Contact form ---------- */
     function initForm() {
         var form = document.querySelector('.contact-form');
@@ -141,7 +360,6 @@
             button.disabled = true;
         });
 
-        // Restore the button when the visitor comes back with the browser's back button.
         window.addEventListener('pageshow', function (event) {
             if (event.persisted && button) {
                 button.innerHTML = originalHtml;
@@ -174,7 +392,10 @@
             cards.forEach(function (card) {
                 var match = filter === 'all' || card.getAttribute('data-category') === filter;
                 card.hidden = !match;
-                if (match) shown += 1;
+                if (match) {
+                    shown += 1;
+                    card.classList.add('is-visible');
+                }
             });
 
             pills.forEach(function (pill) {
@@ -205,8 +426,8 @@
         var badge = document.getElementById('spec-status');
         var media = document.getElementById('spec-media');
         var body = document.getElementById('spec-body');
+        var scroller = document.getElementById('spec-scroll');
         var closeBtn = document.getElementById('spec-close');
-        var root = document.documentElement;
 
         function open(card) {
             var source = card.querySelector('.spec-source');
@@ -220,7 +441,7 @@
             badge.textContent = cardBadge.textContent;
             media.innerHTML = cardMedia ? cardMedia.innerHTML : '';
             body.innerHTML = source.innerHTML;
-            dialog.querySelector('.spec-body').scrollTop = 0;
+            if (scroller) scroller.scrollTop = 0;
 
             if (typeof dialog.showModal === 'function') {
                 dialog.showModal();
@@ -257,44 +478,21 @@
         });
     }
 
-    /* ---------- Hero schematic: signal motion only while visible ---------- */
-    function initSchematic() {
-        var schematic = document.getElementById('schematic');
-        if (!schematic) return;
-
-        var inView = true;
-
-        function sync() {
-            var run = inView && !document.hidden && !reducedMotion.matches;
-            schematic.classList.toggle('is-paused', !run);
-        }
-
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (entries) {
-                inView = entries[0].isIntersecting;
-                sync();
-            }).observe(schematic);
-        }
-
-        document.addEventListener('visibilitychange', sync);
-
-        if (reducedMotion.addEventListener) {
-            reducedMotion.addEventListener('change', sync);
-        } else if (reducedMotion.addListener) {
-            reducedMotion.addListener(sync);
-        }
-
-        sync();
-    }
-
     document.addEventListener('DOMContentLoaded', function () {
-        initHeader();
+        initTheme();
+        initScrollProgress();
         initMobileMenu();
         initSmoothScroll();
         initScrollSpy();
+        initReveal();
+        initHeroObserver();
+        initRotator();
+        initStatusChip();
+        initCountUp();
+        initMarquee();
+        initCardSpotlight();
         initForm();
         initFilter();
         initSpecDrawer();
-        initSchematic();
     });
 })();
