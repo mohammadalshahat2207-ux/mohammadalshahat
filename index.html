@@ -1,24 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mohammad Ahmad Alshahat | Mechatronics Engineering Student</title>
     <meta name="description" content="First-year Mechatronics Engineering student at Benha National University (Obour), Qalyubia, Egypt. Hardware-software systems, university tooling, and web platforms.">
-    <meta name="theme-color" content="#f6f5f0">
+    <meta name="theme-color" content="#0b0f14" id="meta-theme-color">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preload" as="image" href="photo-tsquare.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <script>
+        /* Runs before first paint: restores the saved theme (dark by default) and enables JS-only effects. */
+        (function () {
+            var theme = 'dark';
+            try {
+                var saved = localStorage.getItem('theme');
+                if (saved === 'light' || saved === 'dark') theme = saved;
+            } catch (err) { /* storage unavailable, keep default */ }
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.classList.add('js');
+        })();
+    </script>
 </head>
 <body>
     <!-- Shared SVG definitions (arrowhead used by every diagram) -->
     <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
             <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-                <path d="M0 0 L8 4 L0 8 Z" fill="#5a616a"></path>
+                <path class="arrow-head" d="M0 0 L8 4 L0 8 Z"></path>
             </marker>
         </defs>
     </svg>
@@ -45,7 +58,11 @@
                 <span>WhatsApp</span>
             </a>
 
-            <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+            <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to light mode">
+                <i class="fas fa-sun" id="theme-icon" aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
                 <i class="fas fa-bars" id="menu-icon" aria-hidden="true"></i>
             </button>
         </div>
@@ -59,6 +76,8 @@
                 <i class="fab fa-whatsapp" aria-hidden="true"></i> Message on WhatsApp
             </a>
         </div>
+
+        <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     </header>
 
     <main id="main">
@@ -68,6 +87,10 @@
             <div class="container hero-grid">
                 <div class="hero-copy">
                     <h1 class="hero-title">Mohammad Ahmad Alshahat</h1>
+                    <p class="hero-role">
+                        Building
+                        <span class="rotator" id="rotator" data-phrases="embedded and robotic systems|university platforms|computer-vision prototypes|multi-tenant web systems">hardware-software systems</span>
+                    </p>
                     <p class="hero-lead">
                         First-year Mechatronics Engineering student at Benha National University (Obour), building hardware-software systems, university tooling, and web platforms from Qalyubia, Egypt.
                     </p>
@@ -75,58 +98,32 @@
                         <a href="#projects" class="btn btn--primary">See the projects</a>
                         <a href="#contact" class="btn btn--ghost">Contact</a>
                     </div>
+
+                    <dl class="stat-row">
+                        <div class="stat">
+                            <dt class="stat-label">Projects</dt>
+                            <dd class="stat-number" data-count="5">5</dd>
+                        </div>
+                        <div class="stat">
+                            <dt class="stat-label">Shipped</dt>
+                            <dd class="stat-number" data-count="2">2</dd>
+                        </div>
+                        <div class="stat">
+                            <dt class="stat-label">Person catapult team</dt>
+                            <dd class="stat-number" data-count="8">8</dd>
+                        </div>
+                    </dl>
                 </div>
 
-                <figure class="schematic" id="schematic">
-                    <div class="schematic-bar">
-                        <span class="mono">system-overview</span>
-                        <span class="mono">sheet 1 of 1</span>
+                <figure class="hero-media">
+                    <!-- Photo slot: 4:5, object-fit: cover. Swap the src for a newer photo. -->
+                    <div class="photo-frame">
+                        <img src="photo-tsquare.jpg" width="900" height="1200" alt="Mohammad holding a wooden drafting T-square outside a university building" fetchpriority="high" decoding="async">
+                        <div class="status-chip" id="status-chip" aria-hidden="true">
+                            <span class="status-chip-name mono" id="chip-name">E-BNU Portal</span>
+                            <span class="status-badge status-shipped" id="chip-badge">Shipped</span>
+                        </div>
                     </div>
-
-                    <svg class="schematic-svg" viewBox="0 0 460 270" role="img" aria-label="System overview: an embedded chain from sensors to motors, a web chain from browser to Postgres, and a vision chain from camera to traffic signals. The microcontroller connects to the API over BLE or HTTP.">
-                        <text class="d-label" x="12" y="20">embedded</text>
-                        <rect class="node" x="12" y="28" width="84" height="40"></rect>
-                        <text class="d-text" x="54" y="52">Sensors</text>
-                        <rect class="node" x="124" y="28" width="84" height="40"></rect>
-                        <text class="d-text" x="166" y="52">MCU</text>
-                        <rect class="node" x="236" y="28" width="84" height="40"></rect>
-                        <text class="d-text" x="278" y="52">Driver</text>
-                        <rect class="node" x="348" y="28" width="84" height="40"></rect>
-                        <text class="d-text" x="390" y="52">Motors</text>
-                        <path class="line flow" d="M96 48 H124" marker-end="url(#arrow)"></path>
-                        <path class="line flow" d="M208 48 H236" marker-end="url(#arrow)"></path>
-                        <path class="line flow" d="M320 48 H348" marker-end="url(#arrow)"></path>
-
-                        <path class="line line--dashed flow" d="M166 68 V94 H278 V120" marker-end="url(#arrow)"></path>
-                        <text class="d-label" x="178" y="89">BLE / HTTP</text>
-
-                        <text class="d-label" x="12" y="110">web</text>
-                        <rect class="node" x="12" y="120" width="84" height="40"></rect>
-                        <text class="d-text" x="54" y="144">Browser</text>
-                        <rect class="node" x="124" y="120" width="84" height="40"></rect>
-                        <text class="d-text" x="166" y="144">Portal</text>
-                        <rect class="node" x="236" y="120" width="84" height="40"></rect>
-                        <text class="d-text" x="278" y="144">API</text>
-                        <rect class="node" x="348" y="120" width="84" height="40"></rect>
-                        <text class="d-text" x="390" y="144">Postgres</text>
-                        <path class="line flow" d="M96 140 H124" marker-end="url(#arrow)"></path>
-                        <path class="line flow" d="M208 140 H236" marker-end="url(#arrow)"></path>
-                        <path class="line flow" d="M320 140 H348" marker-end="url(#arrow)"></path>
-
-                        <text class="d-label" x="12" y="200">vision</text>
-                        <rect class="node" x="12" y="210" width="84" height="40"></rect>
-                        <text class="d-text" x="54" y="234">Camera</text>
-                        <rect class="node" x="124" y="210" width="84" height="40"></rect>
-                        <text class="d-text" x="166" y="234">Pi 5 + Hailo</text>
-                        <rect class="node" x="236" y="210" width="84" height="40"></rect>
-                        <text class="d-text" x="278" y="234">Arduino</text>
-                        <rect class="node" x="348" y="210" width="84" height="40"></rect>
-                        <text class="d-text" x="390" y="234">Signals</text>
-                        <path class="line flow" d="M96 230 H124" marker-end="url(#arrow)"></path>
-                        <path class="line flow" d="M208 230 H236" marker-end="url(#arrow)"></path>
-                        <path class="line flow" d="M320 230 H348" marker-end="url(#arrow)"></path>
-                    </svg>
-
                     <figcaption>
                         <dl class="title-block">
                             <div><dt>Name</dt><dd>Mohammad Ahmad Alshahat</dd></div>
@@ -139,16 +136,28 @@
             </div>
         </section>
 
+        <!-- Tech marquee -->
+        <div class="marquee" id="marquee" aria-label="Hardware and software I work with">
+            <div class="marquee-track">
+                <ul class="marquee-list">
+                    <li>ESP32</li><li>ATmega328P</li><li>Arduino</li><li>Raspberry Pi 5</li><li>Hailo-8L</li><li>L298N</li><li>LM2596</li><li>HC-05</li><li>BLE</li><li>Computer vision</li><li>Postgres</li><li>Firebase</li><li>JavaScript</li>
+                </ul>
+                <ul class="marquee-list" aria-hidden="true">
+                    <li>ESP32</li><li>ATmega328P</li><li>Arduino</li><li>Raspberry Pi 5</li><li>Hailo-8L</li><li>L298N</li><li>LM2596</li><li>HC-05</li><li>BLE</li><li>Computer vision</li><li>Postgres</li><li>Firebase</li><li>JavaScript</li>
+                </ul>
+            </div>
+        </div>
+
         <!-- About -->
         <section id="about" class="section">
             <div class="container">
-                <div class="section-head">
+                <div class="section-head reveal">
                     <h2>About</h2>
                     <p class="section-sub">Most of what I build sits between a motor and a browser.</p>
                 </div>
 
                 <div class="about-grid">
-                    <div class="about-text">
+                    <div class="about-text reveal">
                         <p class="about-lead">
                             I study Mechatronics Engineering at Benha National University in Obour. I like projects where firmware, electronics, and software have to agree with each other.
                         </p>
@@ -160,10 +169,10 @@
                         </p>
                     </div>
 
-                    <aside class="about-side">
-                        <!-- Portrait slot: square, object-fit: cover. Swap the src for a newer photo. -->
+                    <aside class="about-side reveal">
+                        <!-- Portrait slot: 4:5, object-fit: cover. Swap the src for a newer photo. -->
                         <figure class="portrait">
-                            <img src="img.jpg" alt="Mohammad Ahmad Alshahat" loading="lazy" decoding="async">
+                            <img src="photo-suit.jpg" width="900" height="1200" alt="Portrait of Mohammad in a navy blazer and white shirt, standing in front of a green hedge" loading="lazy" decoding="async">
                         </figure>
                         <dl class="fact-list">
                             <div><dt>Location</dt><dd>Qalyubia, Egypt</dd></div>
@@ -179,7 +188,7 @@
         <!-- Projects -->
         <section id="projects" class="section section--alt">
             <div class="container">
-                <div class="section-head">
+                <div class="section-head reveal">
                     <h2>Projects</h2>
                     <p class="section-sub">Five builds across university systems, robotics, and computer vision. Open the specs on any card for parts and architecture notes.</p>
                 </div>
@@ -194,7 +203,7 @@
                 <div class="projects-grid" id="projects-grid">
 
                     <!-- E-BNU -->
-                    <article class="project-card" data-category="systems">
+                    <article class="project-card reveal" data-category="systems" data-short="E-BNU Portal">
                         <!-- Media slot: replace the <svg> with an <img> (object-fit: cover, 2:1) when a photo or screenshot exists. -->
                         <div class="project-media">
                             <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: students and faculty use one portal that provides lectures, grades, and QR attendance.">
@@ -248,7 +257,7 @@
                     </article>
 
                     <!-- Teachers System -->
-                    <article class="project-card" data-category="systems">
+                    <article class="project-card reveal" data-category="systems" data-short="Tutoring-Center System">
                         <div class="project-media">
                             <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: three tenants, each with its own domain, connect to one application layer backed by Postgres.">
                                 <rect class="node" x="12" y="12" width="64" height="32"></rect>
@@ -265,7 +274,7 @@
                                 <path class="line" d="M76 80 H124" marker-end="url(#arrow)"></path>
                                 <path class="line" d="M76 132 H100 V80"></path>
                                 <path class="line" d="M196 80 H236" marker-end="url(#arrow)"></path>
-                                <text class="d-label" x="12" y="156">custom domain per tenant</text>
+                                <text class="d-label" x="124" y="152">custom domain per tenant</text>
                             </svg>
                         </div>
                         <div class="project-body">
@@ -298,7 +307,7 @@
                     </article>
 
                     <!-- Smart Traffic -->
-                    <article class="project-card" data-category="robotics">
+                    <article class="project-card reveal" data-category="robotics" data-short="Smart Traffic Intersection">
                         <div class="project-media">
                             <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: a camera feeds a computer-vision model that drives an Arduino and the traffic signals. A Raspberry Pi 5 with Hailo-8L can run the model standalone.">
                                 <text class="d-label" x="8" y="28">detects: ambulance, elderly pedestrian</text>
@@ -348,7 +357,7 @@
                     </article>
 
                     <!-- Catapult -->
-                    <article class="project-card" data-category="robotics">
+                    <article class="project-card reveal" data-category="robotics" data-short="BLE Robotic Catapult">
                         <div class="project-media">
                             <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: a phone talks to an ESP32 over BLE. The ESP32 commands an L298N driver that runs the motor. Batteries feed two LM2596 converters that power the ESP32 and the driver.">
                                 <rect class="node" x="8" y="24" width="64" height="32"></rect>
@@ -405,7 +414,7 @@
                     </article>
 
                     <!-- 7anafy -->
-                    <article class="project-card" data-category="robotics">
+                    <article class="project-card reveal" data-category="robotics" data-short="7anafy Mini-Sumo">
                         <div class="project-media">
                             <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: an HC-05 Bluetooth module sends commands to an ATmega328P, which drives an L298N and the robot's tracks.">
                                 <rect class="node" x="8" y="64" width="64" height="32"></rect>
@@ -460,15 +469,15 @@
         </section>
 
         <!-- Capabilities -->
-        <section id="capabilities" class="section on-dark">
+        <section id="capabilities" class="section">
             <div class="container">
-                <div class="section-head">
+                <div class="section-head reveal">
                     <h2>Capabilities</h2>
                     <p class="section-sub">What I work with, grouped by where it shows up in the projects above.</p>
                 </div>
 
                 <div class="capabilities-grid">
-                    <div class="capability-group">
+                    <div class="capability-group reveal">
                         <h3>Embedded &amp; Robotics</h3>
                         <ul class="capability-list">
                             <li>ESP32 with BLE control</li>
@@ -479,7 +488,7 @@
                         </ul>
                     </div>
 
-                    <div class="capability-group">
+                    <div class="capability-group reveal">
                         <h3>Full-Stack &amp; Web</h3>
                         <ul class="capability-list">
                             <li>HTML, CSS, and JavaScript</li>
@@ -490,7 +499,7 @@
                         </ul>
                     </div>
 
-                    <div class="capability-group">
+                    <div class="capability-group reveal">
                         <h3>CAD &amp; Vision</h3>
                         <ul class="capability-list">
                             <li>Computer vision for detecting vehicles and pedestrians</li>
@@ -504,14 +513,14 @@
         </section>
 
         <!-- Contact -->
-        <section id="contact" class="section">
+        <section id="contact" class="section section--alt">
             <div class="container">
-                <div class="section-head">
+                <div class="section-head reveal">
                     <h2>Contact</h2>
                     <p class="section-sub">A project question, a collaboration idea, or a build you want a hand with. WhatsApp is the fastest way to reach me.</p>
                 </div>
 
-                <div class="contact-grid">
+                <div class="contact-grid reveal">
                     <div class="panel">
                         <form action="https://formsubmit.co/mohammadalshahat2207@gmail.com" method="POST" class="contact-form">
                             <!-- script.js upgrades _next to an absolute URL at runtime -->
@@ -590,18 +599,18 @@
                     <span class="status-badge" id="spec-status"></span>
                     <h3 id="spec-title"></h3>
                 </div>
-                <button type="button" class="spec-close" id="spec-close" aria-label="Close specifications">
+                <button type="button" class="icon-btn spec-close" id="spec-close" aria-label="Close specifications">
                     <i class="fas fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
-            <div class="spec-body">
+            <div class="spec-body" id="spec-scroll">
                 <div class="spec-media" id="spec-media"></div>
                 <div id="spec-body"></div>
             </div>
         </div>
     </dialog>
 
-    <footer class="site-footer on-dark">
+    <footer class="site-footer">
         <div class="container footer-grid">
             <div class="footer-brand">
                 <div class="footer-logo">
