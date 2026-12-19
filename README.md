@@ -1,59 +1,80 @@
-# Mohammad Alshahat: Engineering & Systems Portfolio
+# Mohammad Alshahat: Engineering Portfolio
 
-Static portfolio of Mohammad Ahmad Alshahat, a first-year Mechatronics Engineering student at Benha National University (Obour) building hardware-software systems, university tooling, and web platforms from Qalyubia, Egypt.
-
-No build step and no dependencies: plain HTML, CSS, and JavaScript served from the repository root.
+Static portfolio of Mohammad Ahmad Alshahat, a first-year Mechatronics Engineering student at Benha National University (Obour), Qalyubia, Egypt. Plain HTML, CSS, and JavaScript with no build step.
 
 ## Live site
 
-GitHub Pages serves the site from this repository's root through a GitHub Actions workflow.
+GitHub Pages serves the repository root through a GitHub Actions workflow.
 
 - Expected URL: `https://mohammadalshahat2207-ux.github.io/mohammadalshahat/`
-- Workflow: [`.github/workflows/static.yml`](.github/workflows/static.yml)
-- Trigger: every push to `main`, or manually from the Actions tab (`workflow_dispatch`)
+- Workflow: [`.github/workflows/static.yml`](.github/workflows/static.yml), run on every push to `main` or manually from the Actions tab
+- One-time setup: **Settings > Pages > Build and deployment > Source = GitHub Actions**
 
-### One-time Pages setup
-
-1. Open **Settings > Pages** in the repository.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Push to `main` (or run the workflow manually). The `deploy` job prints the live URL in its summary.
-
-## Repository layout
+## Files
 
 ```
 .
 ├── .github/workflows/static.yml   # Pages deployment
-├── index.html                     # Single-page portfolio
-├── style.css                      # All styling (obsidian surfaces, gold accent)
-├── script.js                      # Nav, filters, spec drawer, form state, hero animation
+├── index.html                     # The single page
+├── style.css                      # The only stylesheet (dark default + light theme tokens)
+├── script.js                      # Theme, menu, filters, drawer, form, motion
 ├── thankyou.html                  # Redirect target after the contact form
-├── img.jpg                        # Favicon and About photo
-├── 656200407_2095475101310615_436047340726355968_n.jpg   # Hero photo
+├── favicon.svg                    # Monogram favicon
+├── photo-tsquare.jpg              # Hero photo (900x1200)
+├── photo-suit.jpg                 # About portrait (900x1200)
 └── README.md
 ```
 
+## Design system
+
+Dark mode is the default. A sun/moon button in the header switches to light and remembers the choice in `localStorage`. All colors are CSS custom properties in `:root` (dark) and `[data-theme="light"]`.
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| Background | `#0b0f14`, alt `#10161e` | `#f5f7fa`, alt `#eaeef3` |
+| Card | `#131a23` | `#ffffff` |
+| Text | `#e8eef5`, `#b4c0cf`, `#8493a6` | `#0f172a`, `#334155`, `#556275` |
+| Accent | `#5b9cff` | `#1d4ed8` |
+| Borders | 1px `#222d3a` | 1px `#d5dce6` |
+
+Typography: Inter for text, JetBrains Mono for statuses, part numbers, and tags.
+
+## What moves
+
+All motion is subtle, pauses when off-screen or in a background tab, and is switched off when the visitor has `prefers-reduced-motion` enabled (content then simply shows, static).
+
+- Rotating role line and a project status chip on the hero photo
+- Count-up stats, scroll-progress bar under the header
+- Reveal-on-scroll for sections and cards
+- Tech marquee (also pauses on hover)
+- Cursor highlight on project cards and signal flow along each diagram on hover
+- Spec drawer with an animated copy of the project diagram
+
 ## Projects
 
-| Project | Category | Status | Summary |
-| --- | --- | --- | --- |
-| E-BNU Student & Faculty Portal ([misr-gate.online/E-BNU](https://misr-gate.online/E-BNU)) | Systems & Portals | Shipped | Institutional portal approved by BNU administration for lectures, sheets, deadlines, grading, Q&A, and QR-code attendance. |
-| Dynamic Tutoring-Center System (Teachers System) | Systems & Portals | In Architecture | Multi-tenant platform for high school teachers in Egypt, moving past Firebase Spark limits toward custom domains, a Postgres/Supabase-style backend, and tiered EGP pricing. |
-| Smart Traffic Intersection (CV Prototype) | Robotics & CV | Prototype | Computer vision detects ambulances and elderly pedestrians to drive Arduino-controlled signals, with a standalone Raspberry Pi 5 + Hailo-8L path. |
-| BLE Motorized Robotic Catapult | Robotics & CV | In Field Testing | 8-person BNU team build: 30-pin ESP32 DevKit V1, JGA25-370 12V DC encoder gear motor, L298N driver, dual LM2596 buck converters, 2S/4S 18650 packs. |
-| Hanafy / 7amafy Tracked Mini-Sumo Robot | Robotics & CV | Shipped / Active | ATmega328P, L298N, and HC-05 Bluetooth control (`@7anafyyy1`). |
+| Project | Category | Status |
+| --- | --- | --- |
+| E-BNU Student & Faculty Portal ([misr-gate.online/E-BNU](https://misr-gate.online/E-BNU)) | Systems & Portals | Shipped |
+| Dynamic Tutoring-Center System (Teachers System) | Systems & Portals | In Architecture |
+| Smart Traffic Intersection (CV Prototype) | Robotics & CV | Prototype |
+| BLE Motorized Robotic Catapult | Robotics & CV | In Field Testing |
+| 7anafy Tracked Mini-Sumo Robot (`@7anafyyy1`) | Robotics & CV | Shipped / Active |
 
-To add or edit a project, copy an `<article class="project-card">` block in `index.html`. Set `data-category` to `robotics` or `systems`, and put the spec drawer content inside its `.spec-source` element. The filter counters update themselves.
+To add a project, copy an `<article class="project-card reveal">` in `index.html`. Set `data-category` (`robotics` or `systems`) and `data-short` (the name shown in the hero chip), then fill the `.spec-source` block that feeds the drawer. Filter counters, the chip, and the stats row read from the cards where noted; update the `data-count` values in the hero if the totals change.
+
+## Swapping photos
+
+- **Hero:** replace `photo-tsquare.jpg` (4:5 slot, `object-fit: cover`, focal point `50% 30%`).
+- **About:** replace `photo-suit.jpg` (4:5 slot, `object-fit: cover`, focal point `50% 25%`).
+- **Project photos:** inside a card's `.project-media`, replace the `<svg class="diagram">` with `<img src="..." alt="...">`. The slot is 2:1.
+
+The older images `img.jpg` and `656200407_2095475101310615_436047340726355968_n.jpg` are no longer referenced and can be removed with `git rm`.
 
 ## Contact form
 
-The form posts to FormSubmit (`https://formsubmit.co/mohammadalshahat2207@gmail.com`).
-
-- `script.js` rewrites the hidden `_next` field to an absolute URL for `thankyou.html` at runtime, because the site lives under `/mohammadalshahat/` on GitHub Pages.
-- FormSubmit requires a one-time email confirmation. The first submission after deploying sends an activation email to the address above; confirm it, then resend the message.
+Posts to FormSubmit (`https://formsubmit.co/mohammadalshahat2207@gmail.com`). The markup keeps `_next` as `./thankyou.html`, and `script.js` resolves it to an absolute URL at runtime so it works under `/mohammadalshahat/`. FormSubmit sends an activation email on the first real submission; confirm it once.
 
 ## Verify locally
-
-From the repository root:
 
 ```bash
 python3 -m http.server 8000
@@ -61,19 +82,14 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000` and check:
 
-1. **Navbar**: it shrinks after scrolling about 40px. Nav links scroll smoothly to each section.
-2. **Mobile menu**: narrow the window below 992px, open the menu, tap a link (menu closes), press `Esc` (menu closes).
-3. **Projects**: the filter pills show 5, 3, and 2 projects for All, Robotics & CV, and Systems & Portals. "View specs" opens the side drawer, and `Esc`, the close button, or a click on the backdrop closes it.
-4. **Hero animation**: it runs at the top of the page and stops once the hero scrolls out of view (check the browser Performance tab or CPU use). It also stops in a background tab.
-5. **Reduced motion**: enable "Reduce motion" in your OS accessibility settings (or the DevTools rendering panel, `prefers-reduced-motion: reduce`). The hero animation disappears and scrolling is instant.
-6. **Images**: the Network tab shows `img.jpg` and `656200407_2095475101310615_436047340726355968_n.jpg` loading with status 200, and the favicon is `img.jpg`.
-7. **Form**: submit with valid data and confirm the button shows a loading state, then redirects to `thankyou.html`.
-
-## Verify on GitHub Pages
-
-1. Open the **Actions** tab and confirm the latest "Deploy static content to Pages" run is green.
-2. Open the live URL and repeat checks 1 to 7 above.
-3. Confirm `https://mohammadalshahat2207-ux.github.io/mohammadalshahat/thankyou.html` loads directly.
+1. **Theme:** dark on first load; the header button switches to light and the choice survives a reload.
+2. **Header:** one sticky bar, readable links, a progress line that grows while scrolling, the current section underlined.
+3. **Mobile:** below 960px the links collapse into the menu button; the drawer closes on link tap and `Esc`.
+4. **Hero:** both photos load; the role line and status chip rotate; the stats count up once.
+5. **Projects:** pills show 5, 3, and 2; "View specs" opens the drawer and `Esc`, the close button, or the backdrop closes it.
+6. **Form:** name and email sit side by side only above 768px; submitting shows a loading state and lands on `thankyou.html`.
+7. **Reduced motion:** enable "reduce motion" in your OS or DevTools; everything stays visible and nothing animates.
+8. **Network tab:** `photo-tsquare.jpg`, `photo-suit.jpg`, `favicon.svg`, `style.css`, and `script.js` return 200.
 
 ## Contact
 
