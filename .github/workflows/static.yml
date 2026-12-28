@@ -36,9 +36,16 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/site/rollcall"
           git archive HEAD -- . ':!rollcall' ':!.github' | tar -x -C "$RUNNER_TEMP/site"
+          # Fail before publishing if an entry point or local asset is missing.
+          for file in index.html thankyou.html image.png favicon.svg style.css script.js lab.js; do
+            test -s "$RUNNER_TEMP/site/$file"
+          done
+          node --check script.js
+          node --check lab.js
           cd rollcall
           npm install --ignore-scripts
           npm run demo
+          test -s dist/index.html
           cp dist/index.html "$RUNNER_TEMP/site/rollcall/index.html"
 
       - name: Setup Pages
@@ -52,3 +59,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+

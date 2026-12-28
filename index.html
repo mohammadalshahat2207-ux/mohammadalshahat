@@ -1,646 +1,188 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mohammad Ahmad Alshahat | Mechatronics Engineering Student</title>
-    <meta name="description" content="First-year Mechatronics Engineering student at Benha National University (Obour), Qalyubia, Egypt. Hardware-software systems, university tooling, and web platforms.">
-    <meta name="theme-color" content="#0b0f14" id="meta-theme-color">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="preload" as="image" href="image.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script>
-        /* Runs before first paint: restores the saved theme (dark by default) and enables JS-only effects. */
-        (function () {
-            var theme = 'dark';
-            try {
-                var saved = localStorage.getItem('theme');
-                if (saved === 'light' || saved === 'dark') theme = saved;
-            } catch (err) { /* storage unavailable, keep default */ }
-            document.documentElement.setAttribute('data-theme', theme);
-            document.documentElement.classList.add('js');
-        })();
-    </script>
-</head>
-<body>
-    <!-- Shared SVG definitions (arrowhead used by every diagram) -->
-    <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-            <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-                <path class="arrow-head" d="M0 0 L8 4 L0 8 Z"></path>
-            </marker>
-        </defs>
-    </svg>
-
-    <a class="skip-link" href="#main">Skip to content</a>
-
-    <!-- The only navigation bar on the page -->
-    <header class="site-header" id="site-header">
-        <div class="container header-inner">
-            <a href="#home" class="brand" aria-label="Mohammad Alshahat, back to top">
-                <span class="brand-mark">MA</span>
-                <span class="brand-name">Mohammad Alshahat</span>
-            </a>
-
-            <div class="header-links">
-                <a href="#about" class="nav-link">About</a>
-                <a href="#projects" class="nav-link">Projects</a>
-                <a href="#capabilities" class="nav-link">Capabilities</a>
-                <a href="#contact" class="nav-link">Contact</a>
-            </div>
-
-            <a href="https://wa.me/201055670946" target="_blank" rel="noopener" class="btn btn--primary btn--sm header-cta">
-                <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                <span>WhatsApp</span>
-            </a>
-
-            <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to light mode">
-                <i class="fas fa-sun" id="theme-icon" aria-hidden="true"></i>
-            </button>
-
-            <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
-                <i class="fas fa-bars" id="menu-icon" aria-hidden="true"></i>
-            </button>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mohammad Ahmad Alshahat | Mechatronics Engineering</title>
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./script.js"></script>
+    <script defer src="./lab.js"></script>
+  </head>
+  <body>
+    <canvas id="grid" aria-hidden="true"></canvas>
+    <header>
+      <nav>
+        <a href="./" class="brand"><b>MA</b> ALSHAHAT</a>
+        <div class="links">
+          <a href="#overview">Overview</a><a href="#lab">Sandboxes</a
+          ><a href="#projects">Projects</a><a href="#contact">Contact</a>
         </div>
-
-        <div class="mobile-nav" id="mobile-nav">
-            <a href="#about" class="mobile-link">About</a>
-            <a href="#projects" class="mobile-link">Projects</a>
-            <a href="#capabilities" class="mobile-link">Capabilities</a>
-            <a href="#contact" class="mobile-link">Contact</a>
-            <a href="https://wa.me/201055670946" target="_blank" rel="noopener" class="btn btn--primary mobile-cta">
-                <i class="fab fa-whatsapp" aria-hidden="true"></i> Message on WhatsApp
-            </a>
+        <button id="sound">SFX OFF</button><button id="cmd">⌘ K</button>
+      </nav>
+      <div class="strip">
+        <div>
+          <span class="dot">ONLINE</span><span id="section">#overview</span
+          ><span id="xy">X 000 Y 000</span><span id="fps">FRAME OK</span
+          ><span id="pct">0%</span>
         </div>
-
-        <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+        <i></i>
+      </div>
     </header>
-
-    <main id="main">
-
-        <!-- Hero -->
-        <section id="home" class="hero">
-            <div class="container hero-grid">
-                <div class="hero-copy">
-                    <h1 class="hero-title">Mohammad Ahmad Alshahat</h1>
-                    <p class="hero-role">
-                        Building
-                        <span class="rotator" id="rotator" data-phrases="embedded and robotic systems|university platforms|computer-vision prototypes|multi-tenant web systems">hardware-software systems</span>
-                    </p>
-                    <p class="hero-lead">
-                        First-year Mechatronics Engineering student at Benha National University (Obour), building hardware-software systems, university tooling, and web platforms from Qalyubia, Egypt.
-                    </p>
-                    <div class="hero-actions">
-                        <a href="#projects" class="btn btn--primary">See the projects</a>
-                        <a href="#contact" class="btn btn--ghost">Contact</a>
-                    </div>
-
-                    <dl class="stat-row">
-                        <div class="stat">
-                            <dt class="stat-label">Projects</dt>
-                            <dd class="stat-number" data-count="5">5</dd>
-                        </div>
-                        <div class="stat">
-                            <dt class="stat-label">Shipped</dt>
-                            <dd class="stat-number" data-count="2">2</dd>
-                        </div>
-                        <div class="stat">
-                            <dt class="stat-label">Person catapult team</dt>
-                            <dd class="stat-number" data-count="8">8</dd>
-                        </div>
-                    </dl>
-                </div>
-
-                <figure class="hero-media">
-                    <!-- Photo slot: 4:5, object-fit: cover. Swap the src for a newer photo. -->
-                    <div class="photo-frame">
-                        <img src="image.png" width="900" height="1200" alt="Mohammad holding a wooden drafting T-square outside a university building" fetchpriority="high" decoding="async">
-                        <div class="status-chip" id="status-chip" aria-hidden="true">
-                            <span class="status-chip-name mono" id="chip-name">E-BNU Portal</span>
-                            <span class="status-badge status-shipped" id="chip-badge">Shipped</span>
-                        </div>
-                    </div>
-                    <figcaption>
-                        <dl class="title-block">
-                            <div><dt>Name</dt><dd>Mohammad Ahmad Alshahat</dd></div>
-                            <div><dt>Program</dt><dd>Mechatronics Engineering, year 1</dd></div>
-                            <div><dt>University</dt><dd>Benha National University, Obour</dd></div>
-                            <div><dt>Location</dt><dd>Qalyubia, Egypt</dd></div>
-                        </dl>
-                    </figcaption>
-                </figure>
-            </div>
-        </section>
-
-        <!-- Tech marquee -->
-        <div class="marquee" id="marquee" aria-label="Hardware and software I work with">
-            <div class="marquee-track">
-                <ul class="marquee-list">
-                    <li>ESP32</li><li>ATmega328P</li><li>Arduino</li><li>Raspberry Pi 5</li><li>Hailo-8L</li><li>L298N</li><li>LM2596</li><li>HC-05</li><li>BLE</li><li>Computer vision</li><li>Postgres</li><li>Firebase</li><li>JavaScript</li>
-                </ul>
-                <ul class="marquee-list" aria-hidden="true">
-                    <li>ESP32</li><li>ATmega328P</li><li>Arduino</li><li>Raspberry Pi 5</li><li>Hailo-8L</li><li>L298N</li><li>LM2596</li><li>HC-05</li><li>BLE</li><li>Computer vision</li><li>Postgres</li><li>Firebase</li><li>JavaScript</li>
-                </ul>
-            </div>
+    <main>
+      <section id="overview">
+        <div>
+          <small>01 / ENGINEERING PORTFOLIO &nbsp; + &nbsp; 2026</small>
+          <h1>Mohammad<br />Alshahat<span>.</span></h1>
+          <h3>Mechatronics Engineering</h3>
+          <p>Benha National University &nbsp; / &nbsp; Obour, Egypt</p>
+          <p>
+            I build machines and the software that drives them, from a tracked
+            sumo robot to a vision-controlled intersection.
+          </p>
+          <div class="row">
+            <a class="btn red" href="#lab">Run sandboxes ↘</a
+            ><a class="btn" href="#projects">View projects ↓</a>
+          </div>
+          <div class="numbers"><b>06</b> PROJECTS　 <b>03</b> SANDBOXES</div>
         </div>
-
-        <!-- About -->
-        <section id="about" class="section">
-            <div class="container">
-                <div class="section-head reveal">
-                    <h2>About</h2>
-                    <p class="section-sub">Most of what I build sits between a motor and a browser.</p>
-                </div>
-
-                <div class="about-grid">
-                    <div class="about-text reveal">
-                        <p class="about-lead">
-                            I study Mechatronics Engineering at Benha National University in Obour. I like projects where firmware, electronics, and software have to agree with each other.
-                        </p>
-                        <p>
-                            On the software side, I built the E-BNU portal that BNU's administration approved for lectures, sheets, deadlines, grading, Q&amp;A, and QR-code attendance. I am now designing a multi-tenant system for high school teachers in Egypt that has outgrown its first Firebase setup.
-                        </p>
-                        <p>
-                            On the hardware side, I build robots and prototypes: a Bluetooth-controlled tracked sumo robot, a BLE catapult with an eight-person BNU team, and a computer-vision traffic intersection that reacts to ambulances and elderly pedestrians.
-                        </p>
-                    </div>
-
-                    <aside class="about-side reveal">
-                        <!-- Portrait slot: 4:5, object-fit: cover. Swap the src for a newer photo. -->
-                        <figure class="portrait">
-                            <img src="photo-suit.jpg" width="900" height="1200" alt="Portrait of Mohammad in a navy blazer and white shirt, standing in front of a green hedge" loading="lazy" decoding="async">
-                        </figure>
-                        <dl class="fact-list">
-                            <div><dt>Location</dt><dd>Qalyubia, Egypt</dd></div>
-                            <div><dt>Studying</dt><dd>Mechatronics Engineering, BNU</dd></div>
-                            <div><dt>Focus</dt><dd>Embedded, web systems, vision</dd></div>
-                            <div><dt>Languages</dt><dd>Arabic, English</dd></div>
-                        </dl>
-                    </aside>
-                </div>
+        <article class="id">
+          <div class="row">
+            ▣ &nbsp; ENGINEERING DOSSIER <span class="dot">ACTIVE</span>
+          </div>
+          <div class="photo">
+            <strong>MA</strong
+            ><img
+              src="./image.png"
+              alt="Mohammad Ahmad Alshahat"
+              onerror="this.remove()"
+            /><i></i>
+          </div>
+          <div class="row">Mohammad Ahmad Alshahat <em></em></div>
+        </article>
+      </section>
+      <section id="stack">
+        <small>02 / CAPABILITIES</small>
+        <div class="row" id="tags"></div>
+      </section>
+      <section id="lab">
+        <small>03 / INTERACTIVE LAB</small>
+        <h2>Live sandboxes<span>.</span></h2>
+        <div class="row" id="tabs">
+          <button>01　Catapult</button><button>02　Traffic</button
+          ><button>03　Penalty</button>
+        </div>
+        <article class="bench">
+          <div>
+            <canvas
+              id="screen"
+              width="760"
+              height="420"
+              tabindex="0"
+              aria-label="Simulation viewport. For penalty kicks aim with arrows and shoot with Space."
+            ></canvas>
+            <div id="stats"></div>
+          </div>
+          <div id="controls">
+            <div>
+              <h3>Ballistic trajectory</h3>
+              <p>
+                GA25-370 · Model assumes 0.06 m/s per RPM. Match the target
+                within 1 m.
+              </p>
+              <label
+                >Launch angle <output></output
+                ><input type="range" min="10" max="90" value="40"
+              /></label>
+              <label
+                >Motor RPM <output></output
+                ><input type="range" min="50" max="250" value="200"
+              /></label>
+              <select aria-label="Gravity">
+                <option value="9.81">Earth · 9.81 m/s²</option>
+                <option value="3.71">Mars · 3.71 m/s²</option>
+                <option value="1.62">Moon · 1.62 m/s²</option>
+              </select>
+              <button class="red" id="fire">Launch ↗</button
+              ><button id="target">New target</button>
             </div>
-        </section>
-
-        <!-- Projects -->
-        <section id="projects" class="section section--alt">
-            <div class="container">
-                <div class="section-head reveal">
-                    <h2>Projects</h2>
-                    <p class="section-sub">Five builds across university systems, robotics, and computer vision. Open the specs on any card for parts and architecture notes.</p>
-                </div>
-
-                <div class="filter-bar" role="group" aria-label="Filter projects by category">
-                    <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All <span class="count">5</span></button>
-                    <button type="button" class="filter-pill" data-filter="robotics" aria-pressed="false">Robotics &amp; CV <span class="count">3</span></button>
-                    <button type="button" class="filter-pill" data-filter="systems" aria-pressed="false">Systems &amp; Portals <span class="count">2</span></button>
-                </div>
-                <p class="filter-status mono" id="filter-status" role="status" aria-live="polite">Showing 5 of 5 projects</p>
-
-                <div class="projects-grid" id="projects-grid">
-
-                    <!-- E-BNU -->
-                    <article class="project-card reveal" data-category="systems" data-short="E-BNU Portal">
-                        <!-- Media slot: replace the <svg> with an <img> (object-fit: cover, 2:1) when a photo or screenshot exists. -->
-                        <div class="project-media">
-                            <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: students and faculty use one portal that provides lectures, grades, and QR attendance.">
-                                <rect class="node" x="12" y="20" width="64" height="32"></rect>
-                                <text class="d-text" x="44" y="40">Student</text>
-                                <rect class="node" x="12" y="108" width="64" height="32"></rect>
-                                <text class="d-text" x="44" y="128">Faculty</text>
-                                <rect class="node node--accent" x="128" y="64" width="72" height="32"></rect>
-                                <text class="d-text" x="164" y="84">Portal</text>
-                                <rect class="node" x="244" y="12" width="64" height="32"></rect>
-                                <text class="d-text" x="276" y="32">Lectures</text>
-                                <rect class="node" x="244" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="276" y="84">Grades</text>
-                                <rect class="node" x="244" y="116" width="64" height="32"></rect>
-                                <text class="d-text" x="276" y="136">QR scan</text>
-                                <path class="line" d="M76 36 H102 V80 H128" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M76 124 H102 V80"></path>
-                                <path class="line" d="M200 80 H222 V28 H244" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M200 80 H244" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M200 80 H222 V132 H244" marker-end="url(#arrow)"></path>
-                            </svg>
-                        </div>
-                        <div class="project-body">
-                            <div class="project-head">
-                                <span class="project-category mono">Systems &amp; Portals</span>
-                                <span class="status-badge status-shipped">Shipped</span>
-                            </div>
-                            <h3>E-BNU Student &amp; Faculty Portal</h3>
-                            <p class="project-desc">
-                                Institutional portal approved by BNU administration for lectures, sheets, deadlines, grading, Q&amp;A, and QR-code attendance.
-                            </p>
-                            <ul class="tag-list">
-                                <li>Web platform</li>
-                                <li>QR attendance</li>
-                                <li>Grading</li>
-                            </ul>
-                            <div class="project-actions">
-                                <button type="button" class="btn btn--ghost btn--sm spec-btn" aria-haspopup="dialog">View specs</button>
-                                <a class="project-link" href="https://misr-gate.online/E-BNU" target="_blank" rel="noopener">misr-gate.online/E-BNU <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-                            </div>
-                            <div class="spec-source" hidden>
-                                <dl class="spec-list">
-                                    <div><dt>Scope</dt><dd>Student and faculty portal for Benha National University.</dd></div>
-                                    <div><dt>Modules</dt><dd>Lectures, sheets, deadlines, grading, Q&amp;A, QR-code attendance.</dd></div>
-                                    <div><dt>Approval</dt><dd>Approved by BNU administration for institutional use.</dd></div>
-                                    <div><dt>Architecture</dt><dd>Student and faculty roles share one portal, so course material, deadlines, grading, Q&amp;A, and attendance live in the same system.</dd></div>
-                                    <div><dt>Live at</dt><dd><a href="https://misr-gate.online/E-BNU" target="_blank" rel="noopener">misr-gate.online/E-BNU</a></dd></div>
-                                </dl>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- Teachers System -->
-                    <article class="project-card reveal" data-category="systems" data-short="Tutoring-Center System">
-                        <div class="project-media">
-                            <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Planned architecture: three tenants, each with its own domain, connect to one application layer backed by Postgres.">
-                                <rect class="node" x="12" y="12" width="64" height="32"></rect>
-                                <text class="d-text" x="44" y="32">Tenant A</text>
-                                <rect class="node" x="12" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="44" y="84">Tenant B</text>
-                                <rect class="node" x="12" y="116" width="64" height="32"></rect>
-                                <text class="d-text" x="44" y="136">Tenant C</text>
-                                <rect class="node node--accent" x="124" y="64" width="72" height="32"></rect>
-                                <text class="d-text" x="160" y="84">App</text>
-                                <rect class="node" x="236" y="64" width="72" height="32"></rect>
-                                <text class="d-text" x="272" y="84">Postgres</text>
-                                <path class="line" d="M76 28 H100 V80 H124" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M76 80 H124" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M76 132 H100 V80"></path>
-                                <path class="line" d="M196 80 H236" marker-end="url(#arrow)"></path>
-                                <text class="d-label" x="124" y="152">planned tenant routing</text>
-                            </svg>
-                        </div>
-                        <div class="project-body">
-                            <div class="project-head">
-                                <span class="project-category mono">Systems &amp; Portals</span>
-                                <span class="status-badge status-architecture">Interactive pilot</span>
-                            </div>
-                            <h3>Rollcall · Tutoring Center LMS</h3>
-                            <p class="project-desc">
-                                A tutoring center LMS for Egyptian classrooms. Explore six portals with demo codes, from student QR passes and homework to family updates, cash collection and shift reconciliation. Built with Next.js, TypeScript, Tailwind CSS, Prisma and PostgreSQL.
-                            </p>
-                            <ul class="tag-list">
-                                <li>Next.js</li>
-                                <li>Postgres</li>
-                                <li>TypeScript</li>
-                            </ul>
-                            <div class="project-actions">
-                                <a class="project-link" href="./rollcall/" target="_blank" rel="noopener">Try demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-                                <a class="project-link" href="https://github.com/mohammadalshahat2207-ux/mohammadalshahat/tree/main/rollcall" target="_blank" rel="noopener">Source</a>
-                                <button type="button" class="btn btn--ghost btn--sm spec-btn" aria-haspopup="dialog">View specs</button>
-                            </div>
-                            <div class="spec-source" hidden>
-                                <dl class="spec-list">
-                                    <div><dt>Also called</dt><dd>Teachers System</dd></div>
-                                    <div><dt>Scope</dt><dd>One platform serving many high school teachers and tutoring centers in Egypt, each as its own tenant.</dd></div>
-                                    <div><dt>Why re-architect</dt><dd>The first version hit the limits of the Firebase Spark plan.</dd></div>
-                                    <div><dt>Direction</dt><dd>Custom domains per tenant, a relational backend in the Postgres/Supabase style, and tiered pricing in EGP.</dd></div>
-                                    <div><dt>Stage</dt><dd>Interactive browser pilot. A separate Next.js server uses Prisma and PostgreSQL. Live center trials are pending.</dd></div>
-                                </dl>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- Smart Traffic -->
-                    <article class="project-card reveal" data-category="robotics" data-short="Smart Traffic Intersection">
-                        <div class="project-media">
-                            <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: a camera feeds a computer-vision model that drives an Arduino and the traffic signals. A Raspberry Pi 5 with Hailo-8L can run the model standalone.">
-                                <text class="d-label" x="8" y="28">detects: ambulance, elderly pedestrian</text>
-                                <rect class="node" x="8" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="40" y="84">Camera</text>
-                                <rect class="node node--accent" x="88" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="120" y="84">CV model</text>
-                                <rect class="node" x="168" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="200" y="84">Arduino</text>
-                                <rect class="node" x="248" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="280" y="84">Signals</text>
-                                <path class="line" d="M72 80 H88" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M152 80 H168" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M232 80 H248" marker-end="url(#arrow)"></path>
-                                <rect class="node node--dashed" x="64" y="120" width="112" height="28"></rect>
-                                <text class="d-text" x="120" y="138">Pi 5 + Hailo-8L</text>
-                                <path class="line line--dashed" d="M120 120 V96"></path>
-                            </svg>
-                        </div>
-                        <div class="project-body">
-                            <div class="project-head">
-                                <span class="project-category mono">Robotics &amp; CV</span>
-                                <span class="status-badge status-prototype">Prototype</span>
-                            </div>
-                            <h3>Smart Traffic Intersection (CV Prototype)</h3>
-                            <p class="project-desc">
-                                Computer vision that detects ambulances and elderly pedestrians and uses them to drive Arduino-controlled signals, with a standalone Raspberry Pi 5 and Hailo-8L path.
-                            </p>
-                            <ul class="tag-list">
-                                <li>Computer vision</li>
-                                <li>Arduino</li>
-                                <li>Raspberry Pi 5</li>
-                                <li>Hailo-8L</li>
-                            </ul>
-                            <div class="project-actions">
-                                <button type="button" class="btn btn--ghost btn--sm spec-btn" aria-haspopup="dialog">View specs</button>
-                            </div>
-                            <div class="spec-source" hidden>
-                                <dl class="spec-list">
-                                    <div><dt>Detects</dt><dd>Ambulances and elderly pedestrians.</dd></div>
-                                    <div><dt>Acts on</dt><dd>Arduino-controlled traffic signals driven by the detection results.</dd></div>
-                                    <div><dt>Standalone path</dt><dd>Raspberry Pi 5 with a <span class="part">Hailo-8L</span> accelerator, so the vision pipeline runs on the device.</dd></div>
-                                    <div><dt>Stage</dt><dd>Prototype.</dd></div>
-                                </dl>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- Catapult -->
-                    <article class="project-card reveal" data-category="robotics" data-short="BLE Robotic Catapult">
-                        <div class="project-media">
-                            <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: a phone talks to an ESP32 over BLE. The ESP32 commands an L298N driver that runs the motor. Batteries feed two LM2596 converters that power the ESP32 and the driver.">
-                                <rect class="node" x="8" y="24" width="64" height="32"></rect>
-                                <text class="d-text" x="40" y="44">Phone</text>
-                                <rect class="node node--accent" x="88" y="24" width="64" height="32"></rect>
-                                <text class="d-text" x="120" y="44">ESP32</text>
-                                <rect class="node" x="168" y="24" width="64" height="32"></rect>
-                                <text class="d-text" x="200" y="44">L298N</text>
-                                <rect class="node" x="248" y="24" width="64" height="32"></rect>
-                                <text class="d-text" x="280" y="44">Motor</text>
-                                <path class="line line--dashed" d="M72 40 H88" marker-end="url(#arrow)"></path>
-                                <text class="d-label" x="30" y="72">BLE</text>
-                                <path class="line" d="M152 40 H168" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M232 40 H248" marker-end="url(#arrow)"></path>
-                                <rect class="node" x="8" y="104" width="64" height="32"></rect>
-                                <text class="d-text" x="40" y="124">18650</text>
-                                <rect class="node" x="88" y="104" width="64" height="32"></rect>
-                                <text class="d-text" x="120" y="124">LM2596</text>
-                                <path class="line" d="M72 120 H88" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M120 104 V56" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M152 120 H200 V56" marker-end="url(#arrow)"></path>
-                                <text class="d-label" x="212" y="124">2x buck, 2S/4S</text>
-                            </svg>
-                        </div>
-                        <div class="project-body">
-                            <div class="project-head">
-                                <span class="project-category mono">Robotics &amp; CV</span>
-                                <span class="status-badge status-testing">In Field Testing</span>
-                            </div>
-                            <h3>BLE Motorized Robotic Catapult</h3>
-                            <p class="project-desc">
-                                Eight-person BNU team build, controlled over BLE from an ESP32 and driven by a 12V encoder gear motor.
-                            </p>
-                            <ul class="tag-list">
-                                <li>ESP32</li>
-                                <li>BLE</li>
-                                <li>Motor control</li>
-                                <li>Team of 8</li>
-                            </ul>
-                            <div class="project-actions">
-                                <button type="button" class="btn btn--ghost btn--sm spec-btn" aria-haspopup="dialog">View specs</button>
-                            </div>
-                            <div class="spec-source" hidden>
-                                <dl class="spec-list">
-                                    <div><dt>Team</dt><dd>Eight students at BNU.</dd></div>
-                                    <div><dt>Controller</dt><dd><span class="part">30-pin ESP32 DevKit V1</span>, controlled over BLE.</dd></div>
-                                    <div><dt>Actuator</dt><dd><span class="part">JGA25-370</span> 12V DC encoder gear motor.</dd></div>
-                                    <div><dt>Motor driver</dt><dd><span class="part">L298N</span></dd></div>
-                                    <div><dt>Power</dt><dd>Two <span class="part">LM2596</span> buck converters, fed from 2S or 4S 18650 packs.</dd></div>
-                                    <div><dt>Stage</dt><dd>Field testing.</dd></div>
-                                </dl>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- 7anafy -->
-                    <article class="project-card reveal" data-category="robotics" data-short="7anafy Mini-Sumo">
-                        <div class="project-media">
-                            <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: an HC-05 Bluetooth module sends commands to an ATmega328P, which drives an L298N and the robot's tracks.">
-                                <rect class="node" x="8" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="40" y="84">HC-05</text>
-                                <rect class="node node--accent" x="88" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="120" y="84">ATmega328P</text>
-                                <rect class="node" x="168" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="200" y="84">L298N</text>
-                                <rect class="node" x="248" y="64" width="64" height="32"></rect>
-                                <text class="d-text" x="280" y="84">Tracks</text>
-                                <path class="line line--dashed" d="M72 80 H88" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M152 80 H168" marker-end="url(#arrow)"></path>
-                                <path class="line" d="M232 80 H248" marker-end="url(#arrow)"></path>
-                                <text class="d-label" x="8" y="120">bluetooth control</text>
-                                <text class="d-label" x="200" y="120">tracked mini-sumo</text>
-                            </svg>
-                        </div>
-                        <div class="project-body">
-                            <div class="project-head">
-                                <span class="project-category mono">Robotics &amp; CV</span>
-                                <span class="status-badge status-shipped">Shipped / Active</span>
-                            </div>
-                            <h3>7anafy Tracked Mini-Sumo Robot</h3>
-                            <p class="project-desc">
-                                Tracked mini-sumo robot on an ATmega328P with an L298N motor driver and HC-05 Bluetooth control.
-                            </p>
-                            <ul class="tag-list">
-                                <li>ATmega328P</li>
-                                <li>HC-05</li>
-                                <li>Tracked chassis</li>
-                            </ul>
-                            <div class="project-actions">
-                                <button type="button" class="btn btn--ghost btn--sm spec-btn" aria-haspopup="dialog">View specs</button>
-                                <span class="project-handle mono">@7anafyyy1</span>
-                            </div>
-                            <div class="spec-source" hidden>
-                                <dl class="spec-list">
-                                    <div><dt>Also written</dt><dd>Hanafy / 7amafy</dd></div>
-                                    <div><dt>Class</dt><dd>Tracked mini-sumo robot.</dd></div>
-                                    <div><dt>Controller</dt><dd><span class="part">ATmega328P</span></dd></div>
-                                    <div><dt>Motor driver</dt><dd><span class="part">L298N</span></dd></div>
-                                    <div><dt>Control link</dt><dd><span class="part">HC-05</span> Bluetooth module.</dd></div>
-                                    <div><dt>Handle</dt><dd><span class="part">@7anafyyy1</span></dd></div>
-                                    <div><dt>Stage</dt><dd>Shipped and still active.</dd></div>
-                                </dl>
-                            </div>
-                        </div>
-                    </article>
-
-                </div>
+            <div hidden>
+              <h3>Intersection control</h3>
+              <div id="phases" class="row"></div>
+              <progress max="1"></progress>
+              <button id="normal">Normal cycle</button
+              ><button class="red" id="override">Ambulance priority</button
+              ><button id="walk">Elderly crossing +4s</button>
+              <button id="pause">Pause</button><button id="step">Step →</button>
+              <pre></pre>
             </div>
-        </section>
-
-        <!-- Capabilities -->
-        <section id="capabilities" class="section">
-            <div class="container">
-                <div class="section-head reveal">
-                    <h2>Capabilities</h2>
-                    <p class="section-sub">What I work with, grouped by where it shows up in the projects above.</p>
-                </div>
-
-                <div class="capabilities-grid">
-                    <div class="capability-group reveal">
-                        <h3>Embedded &amp; Robotics</h3>
-                        <ul class="capability-list">
-                            <li>ESP32 with BLE control</li>
-                            <li>Arduino and ATmega328P firmware</li>
-                            <li>DC motors with encoders, L298N drivers</li>
-                            <li>HC-05 Bluetooth links</li>
-                            <li>Power design with LM2596 buck converters and 18650 packs</li>
-                        </ul>
-                    </div>
-
-                    <div class="capability-group reveal">
-                        <h3>Full-Stack &amp; Web</h3>
-                        <ul class="capability-list">
-                            <li>HTML, CSS, and JavaScript</li>
-                            <li>Institutional portals with roles, grading, and QR attendance</li>
-                            <li>Multi-tenant backend design</li>
-                            <li>Postgres/Supabase-style data models</li>
-                            <li>Firebase, and where its free tier stops working</li>
-                        </ul>
-                    </div>
-
-                    <div class="capability-group reveal">
-                        <h3>CAD &amp; Vision</h3>
-                        <ul class="capability-list">
-                            <li>Computer vision for detecting vehicles and pedestrians</li>
-                            <li>Edge inference on Raspberry Pi 5 with Hailo-8L</li>
-                            <li>Mechanical CAD for robot chassis and mounts</li>
-                            <li>Vision output wired into physical signals</li>
-                        </ul>
-                    </div>
-                </div>
+            <div hidden>
+              <h3>Penalty kick</h3>
+              <p>
+                Tap the goal or aim with arrow keys. Shoot with Space or the
+                button. More power gives the keeper less time.
+              </p>
+              POWER<progress max="1"></progress
+              ><button id="kick" class="red">Shoot ⚽</button>
+              <p id="result" role="status"></p>
             </div>
-        </section>
-
-        <!-- Contact -->
-        <section id="contact" class="section section--alt">
-            <div class="container">
-                <div class="section-head reveal">
-                    <h2>Contact</h2>
-                    <p class="section-sub">A project question, a collaboration idea, or a build you want a hand with. WhatsApp is the fastest way to reach me.</p>
-                </div>
-
-                <div class="contact-grid reveal">
-                    <div class="panel">
-                        <form action="https://formsubmit.co/mohammadalshahat2207@gmail.com" method="POST" class="contact-form">
-                            <!-- script.js upgrades _next to an absolute URL at runtime -->
-                            <input type="hidden" name="_next" value="./thankyou.html">
-                            <input type="hidden" name="_subject" value="New message from portfolio">
-                            <input type="hidden" name="_captcha" value="false">
-                            <input type="hidden" name="_template" value="table">
-                            <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-                            <div class="form-row">
-                                <div class="field">
-                                    <label for="name">Name</label>
-                                    <input type="text" id="name" name="name" autocomplete="name" required>
-                                </div>
-                                <div class="field">
-                                    <label for="email">Email</label>
-                                    <input type="email" id="email" name="email" autocomplete="email" required>
-                                </div>
-                            </div>
-
-                            <div class="field">
-                                <label for="topic">Topic</label>
-                                <input type="text" id="topic" name="topic" placeholder="Robotics build, web platform, collaboration" required>
-                            </div>
-
-                            <div class="field">
-                                <label for="message">Message</label>
-                                <textarea id="message" name="message" rows="6" required></textarea>
-                            </div>
-
-                            <button type="submit" class="btn btn--primary submit-btn">
-                                Send message
-                                <i class="fas fa-paper-plane" aria-hidden="true"></i>
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="panel contact-card">
-                        <h3>Direct contact</h3>
-
-                        <div class="contact-option">
-                            <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                            <div>
-                                <span class="option-label">WhatsApp</span>
-                                <a href="https://wa.me/201055670946" target="_blank" rel="noopener" class="option-value">+20 105 567 0946</a>
-                            </div>
-                        </div>
-
-                        <div class="contact-option">
-                            <i class="fas fa-envelope" aria-hidden="true"></i>
-                            <div>
-                                <span class="option-label">Email</span>
-                                <a href="mailto:mohammadalshahat2207@gmail.com" class="option-value">mohammadalshahat2207@gmail.com</a>
-                            </div>
-                        </div>
-
-                        <div class="contact-option">
-                            <i class="fas fa-location-dot" aria-hidden="true"></i>
-                            <div>
-                                <span class="option-label">Location</span>
-                                <span class="option-value">Qalyubia, Egypt</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
+          </div>
+        </article>
+      </section>
+      <section id="projects">
+        <small>04 / CASE STUDIES</small>
+        <h2>Selected projects<span>.</span></h2>
+        <div id="filters" class="row">
+          <button>All</button><button>Systems &amp; Portals</button
+          ><button>Robotics &amp; CV</button>
+        </div>
+        <div id="cards"></div>
+      </section>
+      <section id="contact">
+        <div>
+          <small>05 / CONTACT</small>
+          <h2>Get in touch<span>.</span></h2>
+          <a href="mailto:mohammadalshahat2207@gmail.com"
+            >mohammadalshahat2207@gmail.com</a
+          >
+          <button data-copy="0">Copy email</button><br />
+          <a href="https://wa.me/201055670946">WhatsApp +20 105 567 0946</a>
+          <button data-copy="1">Copy phone</button>
+        </div>
+        <form
+          method="post"
+          action="https://formsubmit.co/mohammadalshahat2207@gmail.com"
+        >
+          <input
+            type="hidden"
+            disabled
+            name="_next"
+            value="https://mohammadalshahat2207-ux.github.io/"
+          />
+          <label>Name<input required name="name" autocomplete="name" /></label
+          ><label
+            >Email<input
+              type="email"
+              required
+              name="email"
+              autocomplete="email"
+          /></label>
+          <label
+            >Message<textarea
+              required
+              name="message"
+              rows="4"
+            ></textarea></label
+          ><button class="red">Send message ↗</button>
+          <p role="status"></p>
+        </form>
+      </section>
     </main>
-
-    <!-- Spec drawer -->
-    <dialog id="spec-dialog" class="spec-dialog" aria-labelledby="spec-title">
-        <div class="spec-panel">
-            <div class="spec-header">
-                <div>
-                    <span class="status-badge" id="spec-status"></span>
-                    <h3 id="spec-title"></h3>
-                </div>
-                <button type="button" class="icon-btn spec-close" id="spec-close" aria-label="Close specifications">
-                    <i class="fas fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div class="spec-body" id="spec-scroll">
-                <div class="spec-media" id="spec-media"></div>
-                <div id="spec-body"></div>
-            </div>
-        </div>
+    <footer>CREATED BY ENG. MOHHAMAD ALSHAHAT (2026)</footer>
+    <dialog>
+      <button id="close">Close ×</button>
+      <div id="panel"></div>
     </dialog>
-
-    <footer class="site-footer">
-        <div class="container footer-grid">
-            <div class="footer-brand">
-                <div class="footer-logo">
-                    <span class="brand-mark">MA</span>
-                    <span class="footer-name">Mohammad Alshahat</span>
-                </div>
-                <p>Mechatronics Engineering student at Benha National University, building hardware-software systems from Qalyubia, Egypt.</p>
-            </div>
-
-            <div class="footer-col">
-                <h4>Sections</h4>
-                <a href="#about">About</a>
-                <a href="#projects">Projects</a>
-                <a href="#capabilities">Capabilities</a>
-                <a href="#contact">Contact</a>
-            </div>
-
-            <div class="footer-col">
-                <h4>Reach me</h4>
-                <a href="https://wa.me/201055670946" target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
-                <a href="mailto:mohammadalshahat2207@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i> mohammadalshahat2207@gmail.com</a>
-            </div>
-        </div>
-        <div class="container footer-bottom">
-            <p>&copy; 2026 Mohammad Ahmad Alshahat. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script src="script.js"></script>
-</body>
+    <aside role="status"></aside>
+  </body>
 </html>
