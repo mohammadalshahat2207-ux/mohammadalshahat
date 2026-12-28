@@ -3,11 +3,8 @@ import React,{useState,useEffect,useRef,type FormEvent} from 'react'
 import {GraduationCap,Users,Check,ScanLine,UserPlus,Search,BookOpen,Wallet,ClipboardCheck,Settings,LogOut,PanelLeft,Clock3,Building2,Plus,ArrowRight,CalendarDays,Download,ChevronRight,X,Banknote,ShieldCheck,ArrowUpRight,DoorOpen,UserCheck,AlarmClock,RotateCcw,School,ReceiptText,CheckCircle2,QrCode,Printer,Info,LockKeyhole} from 'lucide-react'
 import {seed,apply,paid,day,clock,drawer,status,scoped,total,zone,arrived,money,type State,type User,type View,type Command,type Student,type Payment,type Task} from '../lib/core'
 import QRCode from 'qrcode'
-const demoUsers:User[]=[
- {role:'assistant',name:'Sara Ali',id:'AST-1001'},{role:'teacher',name:'Ahmed Ali',id:'TCH-1001'},
- {role:'admin',name:'Center owner',id:'ADM-1001'},{role:'student',name:'Youssef Adel',id:'STU-1001'},
- {role:'parent',name:'Demo parent',id:'PAR-1001',children:['STU-1001','STU-1023']}]
-const key='rollcall-demo-1'
+import {Entry,Visitor,Credit,brand,type Portal} from './entry'
+import {fresh,readDemo,storageKey,persist,linkWalkIn,addStaff,saveDoc,downloadDoc,clearDocs,demoView,type Demo} from '../lib/demo'
 const date=(at:number,short=false)=>new Date(at).toLocaleDateString('en-GB',{timeZone:zone,day:'numeric',month:'short',...(short?{}:{weekday:'long',year:'numeric'})})
 function initials(name:string){return name.split(' ').slice(0,2).map(v=>v[0]).join('').toUpperCase()}
 const nav=[['Attendance',ClipboardCheck],['Students',Users],['Cash register',Wallet],['Homework',BookOpen],['Close shift',DoorOpen],['Staff',ShieldCheck],['Settings',Settings]] as const
@@ -56,9 +53,9 @@ function Classroom({demo,gid}:{demo:boolean,gid:string}){
  useEffect(()=>{
   let active=true
   const update=async()=>{try{const id=demo?gid+'-'+Math.floor(Date.now()/15000):(await api({type:'classroom',gid})).key;if(active)set(id)}catch{if(active)set('')}}
-  update();const timer=setInterval(update,15000);return()=>{active=false;clearInterval(timer)}
+  update();const timer=setInterval(update,demo?500:15000);return()=>{active=false;clearInterval(timer)}
  },[gid,demo])
- return <div className="center">{code?<QR value={code}/>:<p>Waiting for a code…</p>}<p>Refreshes every 15 seconds. Students scan in their portal.</p>{demo&&<small>Simulation only</small>}</div>
+ return <div className="center">{code?<QR value={code}/>:<p>Waiting for a code…</p>}<p>Refreshes every 15 seconds. Students scan in their portal.</p>{demo&&<small>Demo classroom code <b>{code}</b></small>}</div>
 }
 function Field({label,name,type='text',defaultValue,min,max}:{label:string,name:string,type?:string,defaultValue?:string|number,min?:number,max?:number}){
  return <label>{label}<input name={name} type={type} min={min} max={max} required defaultValue={defaultValue} maxLength={type==='password'?72:80}/></label>
@@ -91,34 +88,78 @@ async function encode(file:File){
  if(blob.size>2097152)throw Error('File exceeds 2 MB after compression.')
  return new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Read failed'));r.readAsDataURL(blob)})
 }
-const brand=<div className="brand"><span><GraduationCap size={25}/></span>Rollcall</div>
 export default function Dashboard({demo=false}:{demo?:boolean}){
  const [v,setV]=useState<View>(),[ready,setReady]=useState(false),[rotate,setRotate]=useState(false)
  const [page,go]=useState('Attendance'),[gid,group]=useState('A'),[q,search]=useState(''),[filter,select]=useState('All')
  const [modal,open]=useState(''),[sid,pick]=useState(''),[receipt,show]=useState<Payment>(),[amount,count]=useState(''),[discount,reduce]=useState(0)
  const [toast,say]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[mobile,menu]=useState(false)
  const [issued,credentials]=useState<{id:string,role:string,password:string}[]>([])
- const local=useRef<State|undefined>(undefined),[stamp,refreshTime]=useState(0)
+ const [initial,setInitial]=useState<Portal>('student'),[visitor,visit]=useState(false)
+ const local=useRef<Demo|undefined>(undefined),[stamp,refreshTime]=useState(0)
  function close(){open('');warn('');reduce(0);credentials([])}
  function navigate(name:string){go(name);search('');select('All');menu(false);close()}
- function switchDemo(i:number,reset=false){
-  const u=demoUsers[i]||demoUsers[0]
-  if(!local.current||reset){
-   try{local.current=reset?seed():JSON.parse(localStorage.getItem(key)||'null')||seed()}catch{local.current=seed()}
-  }
-  const s=local.current!
-  try{localStorage.setItem(key,JSON.stringify(s))}catch{say('Browser storage unavailable. Changes last until reload.')}
-  setV({user:u,state:scoped(s,u),staff:demoUsers.slice(0,3),revision:0,center:'Nile Learning Center'})
-  group('A');pick('');navigate('Attendance');count('');setReady(true)
+ function readLocal(){
+  try{
+   const next=readDemo()
+   if(!local.current||next.rev>local.current.rev)local.current=next
+  }catch{local.current??=fresh()}
+  return local.current!
+ }
+ function leave(){
+  run(async()=>{
+   if(!demo)await api({type:'logout'})
+   setInitial(visitor?'user':v?.user.role||'student')
+   setV(undefined);visit(false);navigate('Attendance');pick('');count('');show(undefined);say('')
+  })
+ }
+ function login(role:Portal,id:string,password:string){
+  run(async()=>{
+   if(!id)throw Error('Enter your code to continue.')
+   if(demo){
+    const data=readLocal()
+    if(role==='user'){
+     if(id!=='USR-1001')throw Error('Use USR-1001 to explore the visitor portal.')
+     visit(true);return
+    }
+    const view=demoView(data,role,id)
+    try{persist(data)}catch{say('Storage unavailable. This session is temporary.')}
+    setV(view)
+   }else{
+    await api({type:'login',id,password,role})
+    await load()
+   }
+   group('A');pick('');count('')
+   navigate(role==='admin'?'Staff':role==='teacher'?'Homework':'Attendance')
+  })
+ }
+ async function resetDemo(){
+  const d=fresh()
+  d.rev=(local.current?.rev||0)+1
+  await clearDocs().catch(()=>{})
+  persist(d);local.current=d;visit(false);setV(undefined);setInitial('student')
+  navigate('Attendance');pick('');count('');say('Demo restored. Sign in with a sample code.')
  }
  async function load(){
   try{const data=await api();setRotate(!!data.user.rotate);setV(data.user.rotate?undefined:data)}
   catch(e){setV(undefined);if((e as Error).message!=='Sign in to continue.')warn((e as Error).message)}
   finally{setReady(true)}
  }
- useEffect(()=>{if(demo)switchDemo(0);else load()
+ useEffect(()=>{if(demo)setReady(true);else load()
   const t=setInterval(()=>refreshTime(Date.now()),30000);return()=>clearInterval(t)
  },[demo])
+ useEffect(()=>{
+  if(!demo||!v)return
+  const {id,role}=v.user
+  function sync(e:StorageEvent){
+   if(e.key!==storageKey)return
+   try{
+    const data=readLocal()
+    setV(demoView(data,role,id));close();say('Updated from another tab.')
+   }catch{setV(undefined);navigate('Attendance')}
+  }
+  window.addEventListener('storage',sync)
+  return()=>window.removeEventListener('storage',sync)
+ },[demo,v])
  useEffect(()=>{if(!demo&&v&&!modal&&!busy){const t=setInterval(()=>{api().then(data=>{if(data.state&&data.revision!==v.revision)setV(data)}).catch(()=>{})},15000);return()=>clearInterval(t)}},[demo,v,modal,busy])
  useEffect(()=>{if(toast){const t=setTimeout(()=>say(''),4000);return()=>clearTimeout(t)}},[toast])
  function run(fn:()=>Promise<void>){
@@ -129,7 +170,8 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  const errorBox=error&&<div role="alert" className="error">{error}</div>
  const passwordForm=<form onSubmit={form(async d=>{await api({type:'password',password:d.get('password'),next:d.get('next')});setV(undefined);setRotate(false);navigate('Attendance');say('Password changed. Sign in again.')})}><Field name="password" label="Current password" type="password"/><Field name="next" label="New password (12–72 bytes)" type="password"/><button disabled={busy} className="primary">Save password</button></form>
  if(!ready)return <main className="loading">{brand}</main>
- if(!v)return <main className="landing"><section>{brand}<h1>Nile Learning Center</h1><h2>Mathematics with Ahmed Ali</h2><p>Grades 10 and 11 · Nasr City, Cairo</p><div className="notice"><Info/> Bring your QR pass to each session. Homework is available after sign-in.</div></section><article className="panel pad"><h2>{rotate?'Set your own password':'Sign in'}</h2>{rotate?passwordForm:<form onSubmit={form(async d=>{await api({type:'login',id:d.get('id'),password:d.get('password')});navigate('Attendance');pick('');group('A');await load()})}><Field label="Account ID" name="id"/><Field label="Password" name="password" type="password"/><button disabled={busy} className="primary">Sign in <ArrowRight/></button></form>}{errorBox}{toast&&<p>{toast}</p>}</article></main>
+ if(demo&&visitor)return <Visitor groups={local.current!.groups} leave={leave}/>
+ if(!v)return <Entry demo={demo} initial={initial} busy={busy} rotate={rotate} passwordForm={passwordForm} login={login} clear={()=>{warn('');say('')}} error={error} notice={toast}/>
  const {user:u,state:s}=v, family=['student','parent'].includes(u.role)
  const child=s.students.find(p=>p.id===sid)||s.students[0]
  const g=s.groups.find(x=>x.id===(family?child?.gid:gid))||s.groups[0]
@@ -142,24 +184,30 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   c.gid=g.id
   let ids=[]
   if(demo){
-   const copy=structuredClone(local.current!)
-   if(c.type==='staff'){
-    const staff={id:(c.role==='teacher'?'TCH-':'AST-')+(1000+v!.staff.length),name:c.name!,role:c.role!}
-    setV({...v!,staff:[...v!.staff,staff]});close();say('Added '+staff.id+' for this preview.');return
+   const data=readLocal()
+   if(data.rev!==v!.revision){
+    setV(demoView(data,u.role,u.id));close();throw Error('Records changed. Review the updated page and try again.')
    }
-   if(c.type==='join'){
-    if(c.token!==g.id+'-'+Math.floor(Date.now()/15000))throw Error('Expired classroom code.')
-    apply(copy,{...u,role:'assistant'},{gid:g.id,sid:u.id,type:'check'})
-   }else apply(copy,u,c)
+   const copy=structuredClone(data)
+   if(c.type==='staff'){
+    ids=addStaff(copy,c.name!,c.role!)
+   }else if(c.type==='join'){
+    if(c.token!==g.id+'-'+Math.floor(Date.now()/15000))throw Error('Expired classroom code. Scan the current one.')
+    apply(copy,{...u,role:'assistant'},{gid:g.id,type:'check',sid:u.id})
+   }else{
+    apply(copy,u,c)
+    if(c.type==='walk')ids=linkWalkIn(copy)
+    if(c.type==='submit')await saveDoc(copy.work.at(-1)!.doc!,c.file!)
+   }
+   copy.rev++
+   try{persist(copy)}catch{message+=' Session only.'}
    local.current=copy
-   try{localStorage.setItem(key,JSON.stringify(copy))}catch{message+=' Session only.'}
-   setV({...v!,state:scoped(copy,u)})
-   if(c.type==='walk')message='Enrolled '+copy.students.at(-1)!.id+' · Cash recorded'
+   setV(demoView(copy,u.role,u.id))
   }else{
    const r=await api({...c,revision:v!.revision});ids=r.issued||[];await load()
   }
   close();say(message)
-  if(ids.length){credentials(ids);open('New credentials')}
+  if(ids.length){credentials(ids);open(demo?'Demo access codes':'New credentials')}
  }
  function scan(value:string){
   if(family){run(()=>save({type:'join',token:value},'Attendance saved'));return}
@@ -194,18 +242,18 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  <small className="caption">Workspace</small>
  <nav>{family?<button className={page!=='Settings'?'chosen':''} onClick={()=>navigate('Attendance')}><School/>{mainTitle}</button>:nav.slice(0,6).map(([item,Icon])=>(item!=='Staff'||u.role==='admin')&&<button className={page===item?'chosen':''} key={item} onClick={()=>navigate(item)}><Icon/>{item}</button>)}</nav>
  <div className="bottom">
- {demo&&<div className="demo"><label>Preview portal<select aria-label="Preview portal" value={demoUsers.indexOf(u)} onChange={e=>switchDemo(+e.target.value)}>{demoUsers.map((x,i)=><option key={x.id} value={i}>{x.role[0].toUpperCase()+x.role.slice(1)}</option>)}</select></label><small>Fictional data only. Changes stay in this browser.</small></div>}
+ {demo&&<div className="demo"><b>Demo workspace</b><small>Data stays on this device. Sign out to explore another role.</small></div>}
  <button onClick={()=>navigate('Settings')}><Settings/> Settings</button>
- <div className="profile"><span className="avatar a1">{initials(u.name)}</span><div className="grow"><b>{u.name}</b><small className="capitalize">{u.role}</small></div>{!demo&&<button aria-label="Sign out" className="icon" onClick={()=>run(async()=>{await api({type:'logout'});setV(undefined);close();count("")})}><LogOut/></button>}</div>
+ <div className="profile"><span className="avatar a1">{initials(u.name)}</span><div className="grow"><b>{u.name}</b><small className="capitalize">{u.role} · {u.id}</small></div></div>
  </div></aside>
  <div className="workspace">
- <header><button className="icon mobile" aria-label="Menu" onClick={()=>menu(true)}><PanelLeft/></button><span className="crumb">Workspace <ChevronRight/></span><b>{page==='Settings'?page:mainTitle}</b><span className="push today"><CalendarDays/>{date(now)}</span>{demo?<span className="pilot">Demo</span>:<button className="icon" aria-label="Refresh" onClick={load}><RotateCcw/></button>}</header>
+ <header><button className="icon mobile" aria-label="Menu" onClick={()=>menu(true)}><PanelLeft/></button><span className="crumb">Workspace <ChevronRight/></span><b>{page==='Settings'?page:mainTitle}</b><span className="push today"><CalendarDays/>{date(now)}</span>{demo?<span className="pilot">Demo</span>:<button className="icon" aria-label="Refresh" onClick={load}><RotateCcw/></button>}<button className="signout" onClick={leave}><LogOut/>Sign out</button></header>
  <main className="content">
  {!modal&&errorBox}
  {page==='Settings'?<>{header('Settings',u.name+' · '+u.id)}<section className="panel pad narrow">{demo?<><h2>Reset demo data</h2><p>Restore the original students, payments and shifts on this device.</p><button className="outline" onClick={()=>open('Reset demo')}><RotateCcw/>Reset demo</button></>:<><h2>Change password</h2>{passwordForm}</>}</section></>:
  family?<>
  {child&&g?<>{header(child.name,g.grade+' · '+g.name+' · '+g.time,u.role==='parent'?<select aria-label="Child" value={child.id} onChange={e=>pick(e.target.value)}>{s.students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>:<button className="primary" onClick={()=>open('Scan classroom')}><ScanLine/>Scan classroom</button>)}
- <div className="split"><section className="panel pad"><h2>Homework</h2>{tasks.slice().reverse().map(t=>{const st=status(s,t,child.id);return <div key={t.id} className="line"><div className="grow"><b>{t.name}</b><small>Due {date(t.deadline,true)} · {clock(t.deadline)} Cairo (+{t.grace} min)</small></div><span className={'pill '+tones[st]}>{st}</span>{st==='Open'&&u.role==='student'&&<label className="outline upload">Submit<input type="file" accept="image/png,image/jpeg,application/pdf" onChange={e=>{const file=e.target.files?.[0];if(file)run(async()=>save({type:'submit',task:t.id,file:await encode(file)},demo?'Mock submission saved. File discarded.':'Submitted'))}}/></label>}</div>})}{!tasks.length&&<p>No assignments.</p>}<h2>Receipts</h2>{ledger(s.payments.filter(p=>p.sid===child.id))}</section>
+ <div className="split"><section className="panel pad"><h2>Homework</h2>{tasks.slice().reverse().map(t=>{const st=status(s,t,child.id);return <div key={t.id} className="line"><div className="grow"><b>{t.name}</b><small>Due {date(t.deadline,true)} · {clock(t.deadline)} Cairo (+{t.grace} min)</small></div><span className={'pill '+tones[st]}>{st}</span>{st==='Open'&&u.role==='student'&&<label className="outline upload">Submit<input type="file" accept="image/png,image/jpeg,application/pdf" onChange={e=>{const file=e.target.files?.[0];if(file)run(async()=>save({type:'submit',task:t.id,file:await encode(file)},demo?'Homework saved on this device.':'Submitted'))}}/></label>}</div>})}{!tasks.length&&<p>No assignments.</p>}<h2>Receipts</h2>{ledger(s.payments.filter(p=>p.sid===child.id))}</section>
  <section className="panel pad center"><h2>{child.id}</h2>{u.role==='student'&&<QR value={child.token}/>}<p>{arrived(s,child.id)?'Arrived at '+clock(arrived(s,child.id)!.at):'Not checked in today'}</p>{badge(child)}<p>{!paid(s,child)?money(g.fee)+' due':g.mode+' fee settled'}</p><p>Latest quiz · {child.quiz??'—'} / 100</p></section></div></>:<p>No student linked.</p>}
  </>:checks||page==='Students'?<>
  {header(checks?'Attendance':'Students',checks?'Check students in and collect fees at the door.':'Browse the roster and open a student record.',<><button className="outline" onClick={()=>open('Add walk-in')}><UserPlus/>Add walk-in</button>{checks&&<button className="primary" onClick={()=>open('Scan pass')}><ScanLine/>Scan pass</button>}</>)}
@@ -233,13 +281,13 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  <>{header('Homework','Review deadlines and submissions by group.',<><button className="outline" onClick={()=>run(()=>workbook(s,roster,tasks))}><Download/>Excel</button><button className="primary" onClick={()=>open('New assignment')}><Plus/>Assignment</button></>)}
  {selector}<section className="panel scroll"><table><thead><tr><th>Student</th>{tasks.map(t=><th key={t.id}>{t.name}<small>{date(t.deadline,true)} · {clock(t.deadline)}</small></th>)}</tr></thead><tbody>{roster.map(p=><tr key={p.id}><td>{studentRow(p)}{tasks.filter(t=>status(s,t,p.id)==='Missing').length>=3&&<small className="danger">3+ missed</small>}</td>{tasks.map(t=>{const st=status(s,t,p.id),doc=s.work.find(w=>w.sid===p.id&&w.task===t.id)?.doc
  const tag=<span className={'pill '+tones[st]}>{st}</span>
- return <td key={t.id}>{doc&&!demo?<a href={'/api/center?doc='+doc}>{tag} ↓</a>:tag}</td>})}</tr>)}</tbody></table></section>
+ return <td key={t.id}>{doc?(demo?<button aria-label={'Download '+p.name+' '+t.name} onClick={()=>run(()=>downloadDoc(doc))}>{tag}<Download/></button>:<a href={'/api/center?doc='+doc}>{tag} ↓</a>):tag}</td>})}</tr>)}</tbody></table></section>
  <button className="outline" onClick={()=>open('Parent reminders')}>Review missing work</button></>}
- </main></div>
+ </main><Credit/></div>
  {toast&&<div className="toast" role="status"><CheckCircle2/>{toast}</div>}
  {modal&&<Modal title={modal} onClose={close}>
  {errorBox}
- {modal==='Reset demo'&&<><p>Replace this browser's demo changes with the original data?</p><button className="primary" onClick={()=>switchDemo(0,true)}>Restore demo</button></>}
+ {modal==='Reset demo'&&<><p>Replace this browser's demo changes with the original data?</p><button className="primary" disabled={busy} onClick={()=>run(resetDemo)}>Restore demo</button></>}
  {modal==='Classroom QR'&&<Classroom demo={demo} gid={g.id}/>}
  {(modal==='Scan pass'||modal==='Scan classroom')&&<><Camera onRead={scan}/><form onSubmit={e=>{e.preventDefault();scan(String(new FormData(e.currentTarget).get('id')))}}><Field label={family?'Classroom code':'Student ID or QR code'} name="id"/>{demo&&!family&&<small>Try STU-1003 for payment or STU-1009 for check-in.</small>}<button className="primary" disabled={busy}>Check in</button></form></>}
  {modal==='Student details'&&target&&<><div className="between"><b>{target.name} · {target.id}</b>{badge(target)}</div><QR value={target.token}/><button className="outline full" onClick={()=>window.print()}><Printer/>Print pass</button><div className="line">Attendance{actions(target)}</div><form onSubmit={form(async f=>save({type:'quiz',sid:target.id,value:Number(f.get('score'))},'Score saved'))}><Field label="Quiz score / 100" type="number" min={0} max={100} name="score" defaultValue={target.quiz}/><button className="primary" disabled={busy}>Save score</button></form></>}
@@ -252,7 +300,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  {modal==='New assignment'&&<form onSubmit={form(async f=>save({type:'assign',name:String(f.get('name')),deadline:new Date(String(f.get('deadline'))).getTime(),grace:Number(f.get('grace'))},'Assignment added'))}><Field name="name" label="Title"/><Field type="datetime-local" name="deadline" label="Deadline (your device time)"/><Field name="grace" label="Grace period in minutes" type="number" defaultValue={0} min={0} max={1440}/><button className="primary" disabled={busy}>Assign to {g.name}</button></form>}
  {modal==='Parent reminders'&&<><p>Review each message before sending.</p>{roster.filter(p=>tasks.some(t=>status(s,t,p.id)==='Missing')).map(p=><div key={p.id} className="line">{p.name}{!demo&&p.parent?<a className="textbtn" target="_blank" rel="noreferrer" href={'https://wa.me/'+p.parent.slice(1)+'?text='+encodeURIComponent('Please check the parent portal for missing homework for '+p.name+'.')}>WhatsApp <ArrowUpRight/></a>:<small>Demo only</small>}</div>)}</>}
  {modal==='Add staff'&&<form onSubmit={form(async f=>save({type:'staff',name:String(f.get('name')),role:f.get('role') as 'teacher'|'assistant'},'Staff added'))}><Field label="Full name" name="name"/><label>Role<select name="role"><option value="assistant">Assistant</option><option value="teacher">Teacher</option></select></label><button disabled={busy} className="primary">Create account</button></form>}
- {modal==='New credentials'&&<><p>Shown once. Give each person their own details privately. They must change the password at sign-in.</p>{issued.map(x=><div key={x.id}><b>{x.role} · {x.id}</b><p><code>{x.password}</code></p></div>)}</>}
+ {(modal==='New credentials'||modal==='Demo access codes')&&<><p>{demo?'These codes work on this device. Sign out and choose the matching role to try each account.':'Shown once. Share each password privately. A change is required on first sign-in.'}</p>{issued.map(x=><div key={x.id}><b>{x.role} · {x.id}</b>{!demo&&<p><code>{x.password}</code></p>}</div>)}</>}
  {modal==='Confirm shift close'&&<><p>Counted {money(+amount)}. Difference {money(+amount-d.expected)}. This locks your cash entries for today.</p><button className="primary" disabled={busy} onClick={()=>run(()=>save({type:'close',day:day(),value:+amount},'Shift closed'))}>Confirm close</button></>}
  {modal==='Receipt'&&receipt&&<><small>Receipt {receipt.id}</small><h2>{name(receipt.sid)}</h2><div className="line">{date(receipt.at)}<b>{clock(receipt.at)}</b></div><div className="line">Collected by <b>{receipt.by}</b></div><div className="line">Discount <b>{money(receipt.discount)}</b></div><div className="line">Cash <b>{money(receipt.value)}</b></div>{receipt.reason&&<p>Reversal · {receipt.reason}</p>}<button className="outline" onClick={()=>window.print()}><Printer/>Print receipt</button>
  {!family&&!d.closed&&!receipt.voidOf&&receipt.by===u.id&&day(receipt.at)===day()&&!s.payments.some(x=>x.voidOf===receipt.id)&&<form onSubmit={form(async f=>save({type:'void',id:receipt.id,reason:String(f.get('reason'))},'Reversal recorded'))}><Field name="reason" label="Reason for reversal"/><button disabled={busy} className="outline danger">Reverse payment</button></form>}</>}

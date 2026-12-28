@@ -67,7 +67,7 @@ export async function POST(req:NextRequest){
   const ip=process.env.TRUST_IP_HEADER?req.headers.get(process.env.TRUST_IP_HEADER):'shared'
   if(await limit('ip:'+ip,50)||await limit('id:'+id,10))return fail('Too many attempts. Retry in 15 minutes.',429)
   const account=await db.account.findUnique({where:{id}})
-  if(!account||Buffer.byteLength(password)>72||!await compare(password,account.hash))return fail('Check your ID and password.',401)
+  if(!account||(c.role!==undefined&&c.role!==account.role)||Buffer.byteLength(password)>72||!await compare(password,account.hash))return fail('Check your ID and password.',401)
   const key=randomBytes(32).toString('hex'),maxAge=28800
   await db.session.deleteMany({where:{OR:[{expires:{lt:new Date()}},{digest:token(req)}]}})
   await db.session.create({data:{userId:id,digest:digest(key),expires:new Date(Date.now()+maxAge*1000)}})
