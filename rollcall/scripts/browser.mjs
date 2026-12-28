@@ -20,6 +20,11 @@ try{
  await page.getByText(/Closed at/).waitFor()
  await button('Homework').click()
  await page.getByText('Linear equations').first().waitFor()
+ const dl=page.waitForEvent('download')
+ await button('Excel').click()
+ const workbook=await dl
+ assert.ok(workbook.suggestedFilename().endsWith('.xlsx'))
+ assert.equal(await workbook.failure(),null)
  await page.getByLabel('Preview portal').selectOption('4')
  await page.getByLabel('Child').selectOption('STU-1023')
  await page.getByRole('heading',{name:'Amira Ahmed'}).waitFor()

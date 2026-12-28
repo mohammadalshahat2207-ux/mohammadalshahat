@@ -239,7 +239,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  {toast&&<div className="toast" role="status"><CheckCircle2/>{toast}</div>}
  {modal&&<Modal title={modal} onClose={close}>
  {errorBox}
- {modal==='Reset demo'&&<><p>Replace this browser’s demo changes with the original data?</p><button className="primary" onClick={()=>useDemo(0,true)}>Restore demo</button></>}
+ {modal==='Reset demo'&&<><p>Replace this browser's demo changes with the original data?</p><button className="primary" onClick={()=>useDemo(0,true)}>Restore demo</button></>}
  {modal==='Classroom QR'&&<Classroom demo={demo} gid={g.id}/>}
  {(modal==='Scan pass'||modal==='Scan classroom')&&<><Camera onRead={scan}/><form onSubmit={e=>{e.preventDefault();scan(String(new FormData(e.currentTarget).get('id')))}}><Field label={family?'Classroom code':'Student ID or QR code'} name="id"/>{demo&&!family&&<small>Try STU-1003 for payment or STU-1009 for check-in.</small>}<button className="primary" disabled={busy}>Check in</button></form></>}
  {modal==='Student details'&&target&&<><div className="between"><b>{target.name} · {target.id}</b>{badge(target)}</div><QR value={target.token}/><button className="outline full" onClick={()=>window.print()}><Printer/>Print pass</button><div className="line">Attendance{actions(target)}</div><form onSubmit={form(async f=>save({type:'quiz',sid:target.id,value:Number(f.get('score'))},'Score saved'))}><Field label="Quiz score / 100" type="number" min={0} max={100} name="score" defaultValue={target.quiz}/><button className="primary" disabled={busy}>Save score</button></form></>}
