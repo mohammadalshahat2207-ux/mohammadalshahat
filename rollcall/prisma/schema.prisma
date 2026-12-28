@@ -70,3 +70,10 @@ model Document {
   mime String
   bytes Bytes
 }
+
+model Classroom {
+  key String @id
+  centerId String
+  gid String
+  expires DateTime
+}

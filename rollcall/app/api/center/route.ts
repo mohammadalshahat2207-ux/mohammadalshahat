@@ -89,13 +89,23 @@ export async function POST(req:NextRequest){
   return json({ok:true})
  }
  if(user.rotate)return fail('Change password first.',403)
+ if(c.type==='classroom'&&['admin','assistant','teacher'].includes(user.role)&&typeof c.gid==='string'){
+  const key=uid()
+  await db.classroom.deleteMany({where:{expires:{lt:new Date()}}})
+  await db.classroom.create({data:{key,gid:c.gid,centerId,expires:new Date(Date.now()+15000)}})
+  return json({key})
+ }
  try{
   const result=await db.$transaction(async tx=>{
    const center=await tx.center.findUniqueOrThrow({where:{id:centerId}})
    const s=center.state as unknown as State
    const issued=[]
    if(center.revision!==c.revision)throw Error('Refresh and retry. Another change was saved.')
-   if(c.type==='staff'){
+   if(c.type==='join'){
+    const pass=await tx.classroom.findFirst({where:{key:String(c.token),centerId,expires:{gt:new Date()}}})
+    check(pass&&user.role==='student','Expired classroom code. Scan again.')
+    apply(s,{...user,role:'assistant'},{gid:pass.gid,type:'check',sid:user.id})
+   }else if(c.type==='staff'){
     check(user.role==='admin'&&(c.role==='assistant'||c.role==='teacher')&&typeof c.name==='string'&&c.name.trim().length>=2&&c.name.length<=70,'Administrator and staff details required.')
     issued.push(await provision(tx,centerId,c.role,c.name.trim(),(c.role==='teacher'?'TCH-':'AST-')+uid().slice(0,8).toUpperCase()))
    }else{
