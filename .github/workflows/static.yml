@@ -24,7 +24,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Build the browser-only Rollcall pilot
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/rollcall"
+          git archive HEAD -- . ':!rollcall' ':!.github' | tar -x -C "$RUNNER_TEMP/site"
+          cd rollcall
+          npm install --ignore-scripts
+          npm run demo
+          cp dist/index.html "$RUNNER_TEMP/site/rollcall/index.html"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -32,7 +47,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: ${{ runner.temp }}/site
 
       - name: Deploy to GitHub Pages
         id: deployment

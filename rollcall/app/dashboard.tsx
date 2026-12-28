@@ -69,7 +69,7 @@ function Modal({title,onClose,children}:{title:string,onClose:()=>void,children:
  return <dialog ref={ref} onCancel={onClose} aria-label={title}><div className="between"><h2>{title}</h2><button aria-label="Dismiss" onClick={onClose} className="icon"><X/></button></div>{children}</dialog>
 }
 async function workbook(s:State,students:Student[],tasks:Task[]){
- const Excel=(await import('exceljs')).default
+ const Excel=(await import('exceljs/dist/exceljs.min.js')).default
  const book=new Excel.Workbook(),sheet=book.addWorksheet('Homework')
  sheet.addRow(['ID','Student',...tasks.map(t=>t.name)])
  for(const p of students){
@@ -101,7 +101,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  const local=useRef<State|undefined>(undefined),[stamp,refreshTime]=useState(0)
  function close(){open('');warn('');reduce(0);credentials([])}
  function navigate(name:string){go(name);search('');select('All');menu(false);close()}
- function useDemo(i:number,reset=false){
+ function switchDemo(i:number,reset=false){
   const u=demoUsers[i]||demoUsers[0]
   if(!local.current||reset){
    try{local.current=reset?seed():JSON.parse(localStorage.getItem(key)||'null')||seed()}catch{local.current=seed()}
@@ -116,7 +116,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   catch(e){setV(undefined);if((e as Error).message!=='Sign in to continue.')warn((e as Error).message)}
   finally{setReady(true)}
  }
- useEffect(()=>{if(demo)useDemo(0);else load()
+ useEffect(()=>{if(demo)switchDemo(0);else load()
   const t=setInterval(()=>refreshTime(Date.now()),30000);return()=>clearInterval(t)
  },[demo])
  useEffect(()=>{if(!demo&&v&&!modal&&!busy){const t=setInterval(()=>{api().then(data=>{if(data.state&&data.revision!==v.revision)setV(data)}).catch(()=>{})},15000);return()=>clearInterval(t)}},[demo,v,modal,busy])
@@ -194,9 +194,9 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  <small className="caption">Workspace</small>
  <nav>{family?<button className={page!=='Settings'?'chosen':''} onClick={()=>navigate('Attendance')}><School/>{mainTitle}</button>:nav.slice(0,6).map(([item,Icon])=>(item!=='Staff'||u.role==='admin')&&<button className={page===item?'chosen':''} key={item} onClick={()=>navigate(item)}><Icon/>{item}</button>)}</nav>
  <div className="bottom">
- {demo&&<div className="demo"><label>Preview portal<select aria-label="Preview portal" value={demoUsers.indexOf(u)} onChange={e=>useDemo(+e.target.value)}>{demoUsers.map((x,i)=><option key={x.id} value={i}>{x.role[0].toUpperCase()+x.role.slice(1)}</option>)}</select></label><small>Fictional data only. Changes stay in this browser.</small></div>}
+ {demo&&<div className="demo"><label>Preview portal<select aria-label="Preview portal" value={demoUsers.indexOf(u)} onChange={e=>switchDemo(+e.target.value)}>{demoUsers.map((x,i)=><option key={x.id} value={i}>{x.role[0].toUpperCase()+x.role.slice(1)}</option>)}</select></label><small>Fictional data only. Changes stay in this browser.</small></div>}
  <button onClick={()=>navigate('Settings')}><Settings/> Settings</button>
- <div className="profile"><span className="avatar a1">{initials(u.name)}</span><div className="grow"><b>{u.name}</b><small className="capitalize">{u.role}</small></div>{!demo&&<button aria-label="Sign out" className="icon" onClick={()=>run(async()=>{await api({type:'logout'});setV(undefined);close()})}><LogOut/></button>}</div>
+ <div className="profile"><span className="avatar a1">{initials(u.name)}</span><div className="grow"><b>{u.name}</b><small className="capitalize">{u.role}</small></div>{!demo&&<button aria-label="Sign out" className="icon" onClick={()=>run(async()=>{await api({type:'logout'});setV(undefined);close();count("")})}><LogOut/></button>}</div>
  </div></aside>
  <div className="workspace">
  <header><button className="icon mobile" aria-label="Menu" onClick={()=>menu(true)}><PanelLeft/></button><span className="crumb">Workspace <ChevronRight/></span><b>{page==='Settings'?page:mainTitle}</b><span className="push today"><CalendarDays/>{date(now)}</span>{demo?<span className="pilot">Demo</span>:<button className="icon" aria-label="Refresh" onClick={load}><RotateCcw/></button>}</header>
@@ -239,7 +239,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  {toast&&<div className="toast" role="status"><CheckCircle2/>{toast}</div>}
  {modal&&<Modal title={modal} onClose={close}>
  {errorBox}
- {modal==='Reset demo'&&<><p>Replace this browser's demo changes with the original data?</p><button className="primary" onClick={()=>useDemo(0,true)}>Restore demo</button></>}
+ {modal==='Reset demo'&&<><p>Replace this browser's demo changes with the original data?</p><button className="primary" onClick={()=>switchDemo(0,true)}>Restore demo</button></>}
  {modal==='Classroom QR'&&<Classroom demo={demo} gid={g.id}/>}
  {(modal==='Scan pass'||modal==='Scan classroom')&&<><Camera onRead={scan}/><form onSubmit={e=>{e.preventDefault();scan(String(new FormData(e.currentTarget).get('id')))}}><Field label={family?'Classroom code':'Student ID or QR code'} name="id"/>{demo&&!family&&<small>Try STU-1003 for payment or STU-1009 for check-in.</small>}<button className="primary" disabled={busy}>Check in</button></form></>}
  {modal==='Student details'&&target&&<><div className="between"><b>{target.name} · {target.id}</b>{badge(target)}</div><QR value={target.token}/><button className="outline full" onClick={()=>window.print()}><Printer/>Print pass</button><div className="line">Attendance{actions(target)}</div><form onSubmit={form(async f=>save({type:'quiz',sid:target.id,value:Number(f.get('score'))},'Score saved'))}><Field label="Quiz score / 100" type="number" min={0} max={100} name="score" defaultValue={target.quiz}/><button className="primary" disabled={busy}>Save score</button></form></>}

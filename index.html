@@ -259,7 +259,7 @@
                     <!-- Teachers System -->
                     <article class="project-card reveal" data-category="systems" data-short="Tutoring-Center System">
                         <div class="project-media">
-                            <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Diagram: three tenants, each with its own domain, connect to one application layer backed by Postgres.">
+                            <svg class="diagram" viewBox="0 0 320 160" role="img" aria-label="Planned architecture: three tenants, each with its own domain, connect to one application layer backed by Postgres.">
                                 <rect class="node" x="12" y="12" width="64" height="32"></rect>
                                 <text class="d-text" x="44" y="32">Tenant A</text>
                                 <rect class="node" x="12" y="64" width="64" height="32"></rect>
@@ -274,24 +274,26 @@
                                 <path class="line" d="M76 80 H124" marker-end="url(#arrow)"></path>
                                 <path class="line" d="M76 132 H100 V80"></path>
                                 <path class="line" d="M196 80 H236" marker-end="url(#arrow)"></path>
-                                <text class="d-label" x="124" y="152">custom domain per tenant</text>
+                                <text class="d-label" x="124" y="152">planned tenant routing</text>
                             </svg>
                         </div>
                         <div class="project-body">
                             <div class="project-head">
                                 <span class="project-category mono">Systems &amp; Portals</span>
-                                <span class="status-badge status-architecture">In Architecture</span>
+                                <span class="status-badge status-architecture">Interactive pilot</span>
                             </div>
-                            <h3>Dynamic Tutoring-Center System</h3>
+                            <h3>Rollcall · Tutoring Center LMS</h3>
                             <p class="project-desc">
-                                Multi-tenant platform for high school teachers in Egypt (Teachers System), being re-architected beyond Firebase Spark limits toward custom domains, a Postgres/Supabase-style backend, and tiered EGP pricing.
+                                A tutoring center dashboard for Egyptian teachers and assistants. Check in students, collect cash in EGP, reconcile a shift and review homework. Try the pilot with 30 fictional students across three groups.
                             </p>
                             <ul class="tag-list">
-                                <li>Multi-tenant</li>
+                                <li>Next.js</li>
                                 <li>Postgres</li>
-                                <li>Custom domains</li>
+                                <li>TypeScript</li>
                             </ul>
                             <div class="project-actions">
+                                <a class="project-link" href="./rollcall/" target="_blank" rel="noopener">Try demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                <a class="project-link" href="https://github.com/mohammadalshahat2207-ux/mohammadalshahat/tree/main/rollcall" target="_blank" rel="noopener">Source</a>
                                 <button type="button" class="btn btn--ghost btn--sm spec-btn" aria-haspopup="dialog">View specs</button>
                             </div>
                             <div class="spec-source" hidden>
@@ -300,7 +302,7 @@
                                     <div><dt>Scope</dt><dd>One platform serving many high school teachers and tutoring centers in Egypt, each as its own tenant.</dd></div>
                                     <div><dt>Why re-architect</dt><dd>The first version hit the limits of the Firebase Spark plan.</dd></div>
                                     <div><dt>Direction</dt><dd>Custom domains per tenant, a relational backend in the Postgres/Supabase style, and tiered pricing in EGP.</dd></div>
-                                    <div><dt>Stage</dt><dd>Architecture. Not yet shipped.</dd></div>
+                                    <div><dt>Stage</dt><dd>Interactive browser pilot. A separate Next.js server uses Prisma and PostgreSQL. Live center trials are pending.</dd></div>
                                 </dl>
                             </div>
                         </div>
