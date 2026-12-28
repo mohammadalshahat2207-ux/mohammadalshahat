@@ -31,6 +31,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm audit --omit=dev || true
       - run: npm run db:setup
       - run: npm test
       - run: npm run demo
