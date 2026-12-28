@@ -116,13 +116,23 @@ function openProject(i) {
     (sim != null ? "sandbox" : i === 3 ? "case study" : "live site") +
     " ↗</button><button>Copy URL</button><output></output>";
   const [go, share] = all("#panel button");
+  // Keep unavailable external sites as historical references only.
+  if (i === 0 || i === 3) {
+    go.remove();
+    share.textContent = "Copy case study URL";
+    if (i === 0) {
+      const note = document.createElement("p");
+      note.textContent = "Portal offline · Former address: " + url;
+      share.before(note);
+    }
+  }
   go.onclick = () => {
     modal.close();
     if (sim != null) launch(sim);
     else location.href = url;
   };
   share.onclick = () =>
-    copy(new URL(sim != null ? "#sim" + sim : url, location.href).href);
+    copy(new URL(i === 0 ? "#ebnu" : sim != null ? "#sim" + sim : url, location.href).href);
   modal.showModal();
 }
 function render(filter = 0) {

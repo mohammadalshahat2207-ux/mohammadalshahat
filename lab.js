@@ -44,6 +44,11 @@ function launch(i, scroll = true) {
 }
 all("#tabs button").forEach((b, i) => (b.onclick = () => launch(i)));
 function byHash() {
+  if (location.hash === "#ebnu") {
+    render();
+    $("#projects").scrollIntoView();
+    openProject(0);
+  }
   if (/^#sim[012]$/.test(location.hash)) {
     launch(+location.hash.at(-1), false);
     $("#lab").scrollIntoView();
