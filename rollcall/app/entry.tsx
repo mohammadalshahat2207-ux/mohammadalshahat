@@ -29,7 +29,7 @@ export function Entry({demo,initial,busy,error,notice,rotate,passwordForm,clear,
  <main className="entrystage">
  <section className="postcard">
   <div className="schoolcopy"><div className="place"><MapPin/>Nasr City, Cairo</div>
-  <h1>Nile Learning<br/>Center<span>.</span></h1>
+  <h1>Nile Learning <br/>Center<span>.</span></h1>
   <p>Mathematics with Ahmed Ali</p><p className="sub">Grades 10 &amp; 11</p></div>
   <Campus/>
  </section>

@@ -6,4 +6,4 @@ const bundle=await build({stdin:{contents:"import {createRoot} from 'react-dom/c
 const css=await postcss([tailwind()]).process(await readFile('app/globals.css','utf8'),{from:'app/globals.css'})
 await mkdir('dist',{recursive:true})
 const js=bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')
-await writeFile('dist/index.html','<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rollcall · Interactive center demo</title><style>'+css.css+'</style></head><body><div id="root"></div><script>'+js+'</script></body></html>')
+await writeFile('dist/index.html','<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore Rollcall for students, families and tutoring center teams. Sign in with a sample code."><meta name="theme-color" content="#0c303f"><title>Rollcall | Sign in to Nile Learning Center</title><style>'+css.css+'</style></head><body><div id="root"></div><script>'+js+'</script></body></html>')

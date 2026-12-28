@@ -4,14 +4,24 @@
 
 An Egyptian tutoring center can check students in, collect monthly or per-session fees, review homework and reconcile a cash drawer. This is a one-center pilot.
 
-## Try it without signing up
+## Explore the six portals
 
-1. Open the demo. Under Grade 10, Group A, select **Scan pass**, then enter **STU-1003** for a student with a fee due. Collect the fee or allow one visit on credit.
-2. Choose **Add walk-in** and enter fictional details. The roster and drawer update together.
-3. Open **Close shift**, count the cash, review any difference and close the mock drawer. Use **Settings → Reset demo** to replay it.
-4. Switch roles in **Preview portal**. On phones, open the menu at the top left. The parent has two linked students. Try **Homework → Excel** as staff.
+Open the demo and choose a role. Type its code, or select **Use code**, then sign in. Use **Sign out** to return to the role picker. Each role opens a different view of the same local center.
 
-The public demo uses fictional data and local browser storage. Anyone on that browser can switch roles. Never enter real contact details, homework or payments. Demo file submissions keep status only. Temporary staff previews reset when switching roles. The camera needs a supported browser and permission. The student ID field works without it.
+| Role | Example | What to try |
+| --- | --- | --- |
+| Student | STU-1001 | Show your pass, submit sample homework and view your quiz and receipts. |
+| Parent | PAR-1001 | Switch between Youssef and Amira and check their arrivals and fees. |
+| Assistant | AST-1001 | Check in students, register a walk-in, take cash and close a mock shift. |
+| Teacher | TCH-1001 | Set deadlines, review downloaded work, export Excel and record a quiz score. |
+| Admin | ADM-1001 | Check totals and create a teacher or assistant with a working demo code. |
+| User | USR-1001 | Browse the visitor timetable and compare fees without student records. |
+
+Try submitting a sample PDF as STU-1001. Sign out, choose Teacher, then open the linked status in the homework grid. As Assistant, choose Grade 10 and Group A. Use **Scan pass** and enter **STU-1003** to collect a fee or grant one visit on credit. Try adding a fictional walk-in, then sign in with the new student or parent code. For a clean slate, choose **Settings → Reset demo** from a signed-in staff, student or parent account.
+
+Demo codes simulate access for testing. Every visitor on this browser profile can use the examples. Use fictional data only. Changes stay in local storage and uploaded files use IndexedDB. Other devices have independent data. The camera needs permission and a supported browser. You can enter an ID or classroom code manually. In the full application, the server checks the ID, password, permissions and linked students. Visitor browsing is demo-only.
+
+Created by **ENG ALSHAHAT**. © 2026 Rollcall. All rights reserved.
 
 ## Run the full application
 
