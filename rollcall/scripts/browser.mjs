@@ -1,0 +1,36 @@
+import {chromium} from '@playwright/test'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch()
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:928}})
+ page.setDefaultTimeout(6500)
+ const errors=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+ const button=name=>page.getByRole('button',{name,exact:true}).first()
+ await page.goto(pathToFileURL(process.cwd()+'/dist/index.html').href)
+ await page.getByText('Student roster').waitFor()
+ await button('Collect cash').click()
+ await button('Collect 400 EGP & check in').click()
+ await page.getByText('Cash recorded · Present').waitFor()
+ await button('Close shift').click()
+ await page.getByLabel('Counted cash (EGP)').fill('0')
+ await button('Close mock shift').click()
+ await button('Confirm close').click()
+ await page.getByText(/Closed at/).waitFor()
+ await button('Homework').click()
+ await page.getByText('Linear equations').first().waitFor()
+ await page.getByLabel('Preview portal').selectOption('4')
+ await page.getByLabel('Child').selectOption('STU-1023')
+ await page.getByRole('heading',{name:'Amira Ahmed'}).waitFor()
+ await page.getByLabel('Preview portal').selectOption('0')
+ await page.setViewportSize({width:390,height:850})
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+ await page.goto(process.env.APP_ORIGIN)
+ await page.getByLabel('Account ID').fill('AST-1001')
+ await page.getByLabel('Password',{exact:true}).fill(process.env.PILOT_PASSWORD)
+ await button('Sign in').click()
+ await page.getByText('Student roster').waitFor()
+ assert.deepEqual(errors,[])
+ console.log('Browser flows passed')
+}finally{await browser.close()}

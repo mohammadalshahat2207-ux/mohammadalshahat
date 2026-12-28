@@ -1,0 +1,262 @@
+'use client'
+import React,{useState,useEffect,useRef,type FormEvent} from 'react'
+import {GraduationCap,Users,Check,ScanLine,UserPlus,Search,BookOpen,Wallet,ClipboardCheck,Settings,LogOut,PanelLeft,Clock3,Building2,Plus,ArrowRight,CalendarDays,Download,ChevronRight,X,Banknote,ShieldCheck,ArrowUpRight,DoorOpen,UserCheck,AlarmClock,RotateCcw,School,ReceiptText,CheckCircle2,QrCode,Printer,Info,LockKeyhole} from 'lucide-react'
+import {seed,apply,paid,day,clock,drawer,status,scoped,total,zone,arrived,money,type State,type User,type View,type Command,type Student,type Payment,type Task} from '../lib/core'
+import QRCode from 'qrcode'
+const demoUsers:User[]=[
+ {role:'assistant',name:'Sara Ali',id:'AST-1001'},{role:'teacher',name:'Ahmed Ali',id:'TCH-1001'},
+ {role:'admin',name:'Center owner',id:'ADM-1001'},{role:'student',name:'Youssef Adel',id:'STU-1001'},
+ {role:'parent',name:'Demo parent',id:'PAR-1001',children:['STU-1001','STU-1023']}]
+const key='rollcall-demo-1'
+const date=(at:number,short=false)=>new Date(at).toLocaleDateString('en-GB',{timeZone:zone,day:'numeric',month:'short',...(short?{}:{weekday:'long',year:'numeric'})})
+function initials(name:string){return name.split(' ').slice(0,2).map(v=>v[0]).join('').toUpperCase()}
+const nav=[['Attendance',ClipboardCheck],['Students',Users],['Cash register',Wallet],['Homework',BookOpen],['Close shift',DoorOpen],['Staff',ShieldCheck],['Settings',Settings]] as const
+async function api(data?:object){
+ const r=await fetch('/api/center',data?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'})
+ if(!r.headers.get('content-type')?.includes('json'))throw Error('Service unavailable. Retry shortly.')
+ const body=await r.json()
+ if(!r.ok)throw Error(body.error)
+ return body
+}
+function QR({value}:{value:string}){
+ const [src,set]=useState('')
+ useEffect(()=>{let active=true;QRCode.toDataURL(value,{width:260,margin:3,color:{dark:'#12213d'}}).then(x=>{if(active)set(x)});return()=>{active=false}},[value])
+ return src?<img src={src} width="224" height="224" alt="Attendance QR code" className="qr"/>:null
+}
+function Camera({onRead}:{onRead:(id:string)=>void}){
+ const ref=useRef<HTMLVideoElement>(null),[err,set]=useState(''),cb=useRef(onRead)
+ cb.current=onRead
+ useEffect(()=>{
+  let stopped=false,stream:MediaStream|undefined
+  async function start(){
+   try{
+    const {default:decode}=await import('jsqr')
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+    if(stopped){stream.getTracks().forEach(t=>t.stop());return}
+    const v=ref.current!;v.srcObject=stream;await v.play()
+    const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true})!
+    const tick=()=>{
+     if(stopped)return
+     if(v.videoWidth){
+      cv.width=540;cv.height=Math.round(540*v.videoHeight/v.videoWidth)
+      ctx.drawImage(v,0,0,cv.width,cv.height)
+      const qr=decode(ctx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height)
+      if(qr){cb.current(qr.data);return}
+     }
+     setTimeout(tick,220)
+    };tick()
+   }catch{set('Camera unavailable. Enter the code below.')}
+  }
+  start();return()=>{stopped=true;stream?.getTracks().forEach(t=>t.stop())}
+ },[])
+ return err?<p>{err}</p>:<video muted playsInline ref={ref}/>
+}
+function Classroom({demo,gid}:{demo:boolean,gid:string}){
+ const [code,set]=useState('')
+ useEffect(()=>{
+  let active=true
+  const update=async()=>{try{const id=demo?gid+'-'+Math.floor(Date.now()/15000):(await api({type:'classroom',gid})).key;if(active)set(id)}catch{if(active)set('')}}
+  update();const timer=setInterval(update,15000);return()=>{active=false;clearInterval(timer)}
+ },[gid,demo])
+ return <div className="center">{code?<QR value={code}/>:<p>Waiting for a code…</p>}<p>Refreshes every 15 seconds. Students scan in their portal.</p>{demo&&<small>Simulation only</small>}</div>
+}
+function Field({label,name,type='text',defaultValue,min,max}:{label:string,name:string,type?:string,defaultValue?:string|number,min?:number,max?:number}){
+ return <label>{label}<input name={name} type={type} min={min} max={max} required defaultValue={defaultValue} maxLength={type==='password'?72:80}/></label>
+}
+function Modal({title,onClose,children}:{title:string,onClose:()=>void,children:React.ReactNode}){
+ const ref=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{const d=ref.current!;d.showModal();return()=>d.close()},[])
+ return <dialog ref={ref} onCancel={onClose} aria-label={title}><div className="between"><h2>{title}</h2><button aria-label="Dismiss" onClick={onClose} className="icon"><X/></button></div>{children}</dialog>
+}
+async function workbook(s:State,students:Student[],tasks:Task[]){
+ const Excel=(await import('exceljs')).default
+ const book=new Excel.Workbook(),sheet=book.addWorksheet('Homework')
+ sheet.addRow(['ID','Student',...tasks.map(t=>t.name)])
+ for(const p of students){
+  const row=sheet.addRow([p.id,p.name,...tasks.map(t=>status(s,t,p.id))])
+  row.eachCell(cell=>{const color=({'On time':'BBF7D0',Late:'FDE68A',Missing:'FECACA'} as Record<string,string>)[String(cell.value)];if(color)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+color}}})
+ }
+ sheet.columns.forEach(c=>{c.width=24});sheet.getRow(1).font={bold:true}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()]));a.download='Homework-'+day()+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function encode(file:File){
+ if(!file.size||file.size>12000000)throw Error('Choose a PDF under 2 MB or an image under 12 MB.')
+ let blob:Blob=file
+ if(['image/png','image/jpeg'].includes(file.type)){
+  const img=await createImageBitmap(file),cv=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(img.width,img.height))
+  cv.width=img.width*scale;cv.height=img.height*scale
+  const ctx=cv.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);img.close()
+  blob=await new Promise<Blob>((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(Error('Image unavailable')),'image/jpeg',.78))
+ }else if(file.type!=='application/pdf')throw Error('Use a PDF, JPEG or PNG.')
+ if(blob.size>2097152)throw Error('File exceeds 2 MB after compression.')
+ return new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Read failed'));r.readAsDataURL(blob)})
+}
+const brand=<div className="brand"><span><GraduationCap size={25}/></span>Rollcall</div>
+export default function Dashboard({demo=false}:{demo?:boolean}){
+ const [v,setV]=useState<View>(),[ready,setReady]=useState(false),[rotate,setRotate]=useState(false)
+ const [page,go]=useState('Attendance'),[gid,group]=useState('A'),[q,search]=useState(''),[filter,select]=useState('All')
+ const [modal,open]=useState(''),[sid,pick]=useState(''),[receipt,show]=useState<Payment>(),[amount,count]=useState(''),[discount,reduce]=useState(0)
+ const [toast,say]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[mobile,menu]=useState(false)
+ const [issued,credentials]=useState<{id:string,role:string,password:string}[]>([])
+ const local=useRef<State|undefined>(undefined),[stamp,refreshTime]=useState(0)
+ function close(){open('');warn('');reduce(0);credentials([])}
+ function navigate(name:string){go(name);search('');select('All');menu(false);close()}
+ function useDemo(i:number,reset=false){
+  const u=demoUsers[i]||demoUsers[0]
+  if(!local.current||reset){
+   try{local.current=reset?seed():JSON.parse(localStorage.getItem(key)||'null')||seed()}catch{local.current=seed()}
+  }
+  const s=local.current!
+  try{localStorage.setItem(key,JSON.stringify(s))}catch{say('Browser storage unavailable. Changes last until reload.')}
+  setV({user:u,state:scoped(s,u),staff:demoUsers.slice(0,3),revision:0,center:'Nile Learning Center'})
+  group('A');pick('');navigate('Attendance');count('');setReady(true)
+ }
+ async function load(){
+  try{const data=await api();setRotate(!!data.user.rotate);setV(data.user.rotate?undefined:data)}
+  catch(e){setV(undefined);if((e as Error).message!=='Sign in to continue.')warn((e as Error).message)}
+  finally{setReady(true)}
+ }
+ useEffect(()=>{if(demo)useDemo(0);else load()
+  const t=setInterval(()=>refreshTime(Date.now()),30000);return()=>clearInterval(t)
+ },[demo])
+ useEffect(()=>{if(!demo&&v&&!modal&&!busy){const t=setInterval(()=>{api().then(data=>{if(data.state&&data.revision!==v.revision)setV(data)}).catch(()=>{})},15000);return()=>clearInterval(t)}},[demo,v,modal,busy])
+ useEffect(()=>{if(toast){const t=setTimeout(()=>say(''),4000);return()=>clearTimeout(t)}},[toast])
+ function run(fn:()=>Promise<void>){
+  if(busy)return
+  lock(true);warn('');fn().catch(e=>warn(e.message||'Please retry.')).finally(()=>lock(false))
+ }
+ function form(fn:(d:FormData)=>Promise<void>){return(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const d=new FormData(e.currentTarget);run(()=>fn(d))}}
+ const errorBox=error&&<div role="alert" className="error">{error}</div>
+ const passwordForm=<form onSubmit={form(async d=>{await api({type:'password',password:d.get('password'),next:d.get('next')});setV(undefined);setRotate(false);navigate('Attendance');say('Password changed. Sign in again.')})}><Field name="password" label="Current password" type="password"/><Field name="next" label="New password (12–72 bytes)" type="password"/><button disabled={busy} className="primary">Save password</button></form>
+ if(!ready)return <main className="loading">{brand}</main>
+ if(!v)return <main className="landing"><section>{brand}<h1>Nile Learning Center</h1><h2>Mathematics with Ahmed Ali</h2><p>Grades 10 and 11 · Nasr City, Cairo</p><div className="notice"><Info/> Bring your QR pass to each session. Homework is available after sign-in.</div></section><article className="panel pad"><h2>{rotate?'Set your own password':'Sign in'}</h2>{rotate?passwordForm:<form onSubmit={form(async d=>{await api({type:'login',id:d.get('id'),password:d.get('password')});navigate('Attendance');pick('');group('A');await load()})}><Field label="Account ID" name="id"/><Field label="Password" name="password" type="password"/><button disabled={busy} className="primary">Sign in <ArrowRight/></button></form>}{errorBox}{toast&&<p>{toast}</p>}</article></main>
+ const {user:u,state:s}=v, family=['student','parent'].includes(u.role)
+ const child=s.students.find(p=>p.id===sid)||s.students[0]
+ const g=s.groups.find(x=>x.id===(family?child?.gid:gid))||s.groups[0]
+ const roster=s.students.filter(p=>p.gid===g?.id),tasks=s.tasks.filter(t=>t.gid===g?.id)
+ const present=roster.filter(p=>arrived(s,p.id)),due=roster.filter(p=>!paid(s,p))
+ const d=drawer(s,u.id),percent=roster.length?Math.round(100*present.length/roster.length):0
+ const person=s.students.find(p=>p.id===sid),target=person||child
+ const visible=roster.filter(p=>(p.id+' '+p.name).toLowerCase().includes(q.toLowerCase())&&(filter==='All'||(filter==='Present'?!!arrived(s,p.id):filter==='Due'?!paid(s,p):!arrived(s,p.id))))
+ async function save(c:Command,message:string){
+  c.gid=g.id
+  let ids=[]
+  if(demo){
+   const copy=structuredClone(local.current!)
+   if(c.type==='staff'){
+    const staff={id:(c.role==='teacher'?'TCH-':'AST-')+(1000+v!.staff.length),name:c.name!,role:c.role!}
+    setV({...v!,staff:[...v!.staff,staff]});close();say('Added '+staff.id+' for this preview.');return
+   }
+   if(c.type==='join'){
+    if(c.token!==g.id+'-'+Math.floor(Date.now()/15000))throw Error('Expired classroom code.')
+    apply(copy,{...u,role:'assistant'},{gid:g.id,sid:u.id,type:'check'})
+   }else apply(copy,u,c)
+   local.current=copy
+   try{localStorage.setItem(key,JSON.stringify(copy))}catch{message+=' Session only.'}
+   setV({...v!,state:scoped(copy,u)})
+   if(c.type==='walk')message='Enrolled '+copy.students.at(-1)!.id+' · Cash recorded'
+  }else{
+   const r=await api({...c,revision:v!.revision});ids=r.issued||[];await load()
+  }
+  close();say(message)
+  if(ids.length){credentials(ids);open('New credentials')}
+ }
+ function scan(value:string){
+  if(family){run(()=>save({type:'join',token:value},'Attendance saved'));return}
+  const p=s.students.find(p=>p.id===value.trim().toUpperCase()||p.token===value.trim())
+  if(!p||p.gid!==g.id){warn(p?'Wrong group. Select '+s.groups.find(x=>x.id===p.gid)?.name+'.':'Unknown pass. Check the student ID.');return}
+  pick(p.id);warn('')
+  if(!paid(s,p))open('Collect cash')
+  else if(arrived(s,p.id)){close();say(p.name+' is already present.')}
+  else run(()=>save({type:'check',sid:p.id},p.name+' checked in'))
+ }
+ const actions=(p:Student)=>!paid(s,p)?<button className="textbtn" onClick={()=>{pick(p.id);open('Collect cash')}}>Collect cash <ChevronRight/></button>:arrived(s,p.id)?<span className="time"><Check/>{clock(arrived(s,p.id)!.at)}</span>:<button className="textbtn" onClick={()=>scan(p.id)}>Check in <ArrowRight/></button>
+ const avatar=(p:Student)=><span className={'avatar a'+(p.name.charCodeAt(0)%5)}>{initials(p.name)}</span>
+ const badge=(p:Student)=><span className={'pill '+(paid(s,p)?'green':arrived(s,p.id)?.grace?'amber':'red')}>{paid(s,p)?'Paid':arrived(s,p.id)?.grace?'Grace':'Due'}</span>
+ const name=(id:string)=>s.students.find(p=>p.id===id)?.name||id
+ const ledger=(rows:Payment[])=><div>{rows.length===0&&<p className="empty">No payments yet.</p>}{rows.map(p=><button className="ledger" key={p.id} onClick={()=>{show(p);open('Receipt')}}><span className="square"><ReceiptText/></span><span className="grow"><b>{name(p.sid)}</b><small>{p.voidOf?'Reversal':p.walk?'Walk-in':'Returning'} · {date(p.at,true)} · {clock(p.at)}</small></span><strong>{money(p.value)}</strong><ChevronRight/></button>)}</div>
+ const header=(title:string,desc:string,children?:React.ReactNode)=><div className="between heading"><div><h1>{title}</h1><p>{desc}</p></div><div className="row">{children}</div></div>
+ const selector=g&&<div className="selector panel"><label><GraduationCap/><select aria-label="Grade" value={g.grade} onChange={e=>{group(s.groups.find(x=>x.grade===e.target.value)!.id);navigate(page)}}>{[...new Set(s.groups.map(x=>x.grade))].map(x=><option key={x}>{x}</option>)}</select></label><label><Users/><select aria-label="Group" value={g.id} onChange={e=>{group(e.target.value);navigate(page)}}>{s.groups.filter(x=>x.grade===g.grade).map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label><span><Clock3/>{g.time}</span><span className="push">{g.mode} · {money(g.fee)}</span></div>
+ const studentRow=(p:Student)=><button className="person" onClick={()=>{pick(p.id);open('Student details')}}>{avatar(p)}<span><b>{p.name}</b><small>{p.id}</small></span></button>
+ const metrics=[
+  {title:'Enrolled',n:roster.length,icon:Users,color:'blue'},
+  {title:'Present',n:present.length,icon:UserCheck,color:'green'},
+  {title:'Not checked in',n:roster.length-present.length,icon:Clock3,color:'violet'},
+  {title:'Payment due',n:due.length,icon:Wallet,color:'amber'}
+ ]
+ const mainTitle=family?(u.role==='student'?'Student portal':'Parent portal'):page
+ const checks=page==='Attendance'
+ const now=stamp||Date.now()
+ return <div className="shell">
+ {mobile&&<button className="scrim" aria-label="Close menu" onClick={()=>menu(false)}/>}
+ <aside className={mobile?'show':''}>{brand}
+ <div className="centername"><Building2/><div><b>{v.center}</b><small>Mathematics</small></div></div>
+ <small className="caption">Workspace</small>
+ <nav>{family?<button className={page!=='Settings'?'chosen':''} onClick={()=>navigate('Attendance')}><School/>{mainTitle}</button>:nav.slice(0,6).map(([item,Icon])=>(item!=='Staff'||u.role==='admin')&&<button className={page===item?'chosen':''} key={item} onClick={()=>navigate(item)}><Icon/>{item}</button>)}</nav>
+ <div className="bottom">
+ {demo&&<div className="demo"><label>Preview portal<select aria-label="Preview portal" value={demoUsers.indexOf(u)} onChange={e=>useDemo(+e.target.value)}>{demoUsers.map((x,i)=><option key={x.id} value={i}>{x.role[0].toUpperCase()+x.role.slice(1)}</option>)}</select></label><small>Fictional data only. Changes stay in this browser.</small></div>}
+ <button onClick={()=>navigate('Settings')}><Settings/> Settings</button>
+ <div className="profile"><span className="avatar a1">{initials(u.name)}</span><div className="grow"><b>{u.name}</b><small className="capitalize">{u.role}</small></div>{!demo&&<button aria-label="Sign out" className="icon" onClick={()=>run(async()=>{await api({type:'logout'});setV(undefined);close()})}><LogOut/></button>}</div>
+ </div></aside>
+ <div className="workspace">
+ <header><button className="icon mobile" aria-label="Menu" onClick={()=>menu(true)}><PanelLeft/></button><span className="crumb">Workspace <ChevronRight/></span><b>{page==='Settings'?page:mainTitle}</b><span className="push today"><CalendarDays/>{date(now)}</span>{demo?<span className="pilot">Demo</span>:<button className="icon" aria-label="Refresh" onClick={load}><RotateCcw/></button>}</header>
+ <main className="content">
+ {!modal&&errorBox}
+ {page==='Settings'?<>{header('Settings',u.name+' · '+u.id)}<section className="panel pad narrow">{demo?<><h2>Reset demo data</h2><p>Restore the original students, payments and shifts on this device.</p><button className="outline" onClick={()=>open('Reset demo')}><RotateCcw/>Reset demo</button></>:<><h2>Change password</h2>{passwordForm}</>}</section></>:
+ family?<>
+ {child&&g?<>{header(child.name,g.grade+' · '+g.name+' · '+g.time,u.role==='parent'?<select aria-label="Child" value={child.id} onChange={e=>pick(e.target.value)}>{s.students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>:<button className="primary" onClick={()=>open('Scan classroom')}><ScanLine/>Scan classroom</button>)}
+ <div className="split"><section className="panel pad"><h2>Homework</h2>{tasks.slice().reverse().map(t=>{const st=status(s,t,child.id);return <div key={t.id} className="line"><div className="grow"><b>{t.name}</b><small>Due {date(t.deadline,true)} · {clock(t.deadline)} Cairo (+{t.grace} min)</small></div><span className={'pill '+tones[st]}>{st}</span>{st==='Open'&&u.role==='student'&&<label className="outline upload">Submit<input type="file" accept="image/png,image/jpeg,application/pdf" onChange={e=>{const file=e.target.files?.[0];if(file)run(async()=>save({type:'submit',task:t.id,file:await encode(file)},demo?'Mock submission saved. File discarded.':'Submitted'))}}/></label>}</div>})}{!tasks.length&&<p>No assignments.</p>}<h2>Receipts</h2>{ledger(s.payments.filter(p=>p.sid===child.id))}</section>
+ <section className="panel pad center"><h2>{child.id}</h2>{u.role==='student'&&<QR value={child.token}/>}<p>{arrived(s,child.id)?'Arrived at '+clock(arrived(s,child.id)!.at):'Not checked in today'}</p>{badge(child)}<p>{!paid(s,child)?money(g.fee)+' due':g.mode+' fee settled'}</p><p>Latest quiz · {child.quiz??'—'} / 100</p></section></div></>:<p>No student linked.</p>}
+ </>:checks||page==='Students'?<>
+ {header(checks?'Attendance':'Students',checks?'Check students in and collect fees at the door.':'Browse the roster and open a student record.',<><button className="outline" onClick={()=>open('Add walk-in')}><UserPlus/>Add walk-in</button>{checks&&<button className="primary" onClick={()=>open('Scan pass')}><ScanLine/>Scan pass</button>}</>)}
+ {selector}
+ <div className="metrics">{metrics.map(({title,n,icon:Icon,color},i)=><button key={title} className="panel metric" onClick={()=>select(['All','Present','Waiting','Due'][i])}><span className={'square '+color}><Icon/></span><span><small>{title}</small><strong>{n}</strong></span></button>)}</div>
+ <div className={checks?'split':''}><section className="panel roster"><div className="between pad"><h2>Student roster</h2><label className="search"><Search/><input aria-label="Find student" value={q} onChange={e=>search(e.target.value)} placeholder="Search name or ID"/></label></div>
+ <div className="tabs">{['All','Present','Waiting','Due'].map(x=><button className={filter===x?'active':''} key={x} onClick={()=>select(x)}>{x}{x==='All'&&<span>{roster.length}</span>}</button>)}</div>
+ <div className="scroll"><table><thead><tr><th>Student</th><th>Payment</th><th>{checks?'Check-in':'Quiz'}</th></tr></thead><tbody>{visible.map(p=><tr key={p.id}><td>{studentRow(p)}</td><td>{badge(p)}</td><td>{checks?actions(p):(p.quiz??'—')+' / 100'}</td></tr>)}</tbody></table></div>
+ {!visible.length&&<p className="empty">No matching students.</p>}</section>
+ {checks&&<div className="stack"><section className="panel pad"><div className="between"><h2>Session progress</h2><span className="live">Today</span></div><div className="chart"><div className="ring" style={{background:'conic-gradient(#305aea '+percent+'%, #e7edfa 0)'}}><div><strong>{percent}%</strong><small>Present</small></div></div><div className="legend"><span><i/>{present.length} present</span><span><i/>{roster.length-present.length} waiting</span></div></div><button className="outline full" onClick={()=>open('Classroom QR')}><QrCode/>Classroom QR</button></section>
+ <section className="panel pad"><div className="between"><h2>My drawer</h2><Wallet/></div><div className="big">{money(d.expected)}</div><small>All groups · {d.rows.length} entries today</small><div className="line"><span>Returning</span><b>{money(d.returning)}</b></div><div className="line"><span>Walk-ins</span><b>{money(d.walk)}</b></div><button className="textbtn" onClick={()=>navigate('Cash register')}>View cash register <ArrowRight/></button></section></div>}</div>
+ </>:
+ page==='Cash register'?<>
+ {header('Cash register','Select a receipt to view or reverse it.',<button className="primary" onClick={()=>navigate('Close shift')}><DoorOpen/>Close shift</button>)}
+ {selector}<div className="split"><section className="panel pad"><h2>{g.name} · Payment history</h2>{ledger(s.payments.filter(x=>roster.some(p=>p.id===x.sid)))}</section><section className="panel pad"><h2>Outstanding fees</h2>{!due.length&&<p>No outstanding fees.</p>}{due.map(p=><div className="line" key={p.id}>{studentRow(p)}{actions(p)}</div>)}</section></div>
+ </>:page==='Close shift'?<>
+ {header('Close shift',u.id+' · All groups · '+date(now))}
+ <div className="split equal"><section className="panel pad"><h2>Cash breakdown</h2><div className="line">Returning students<b>{money(d.returning)}</b></div><div className="line">New walk-ins<b>{money(d.walk)}</b></div><div className="line">Expected total<h2>{money(d.expected)}</h2></div>
+ {d.closed?<div className="notice"><CheckCircle2/>Closed at {clock(d.closed.at)} · Counted {money(d.closed.counted)} · Difference {money(d.closed.counted-d.expected)}</div>:<>
+ <label>Counted cash (EGP)<input placeholder="0" type="number" min="0" value={amount} onChange={e=>count(e.target.value)}/></label>
+ <div className="line">Difference <b>{amount?money(+amount-d.expected):'—'}</b></div>
+ <button className="primary full" disabled={amount===''||+amount<0||!Number.isSafeInteger(+amount)} onClick={()=>open('Confirm shift close')}><LockKeyhole/>{demo?'Close mock shift':'Close shift'}</button></>}</section>
+ <section className="panel pad"><h2>My receipts today</h2>{ledger(d.rows)}</section></div></>:
+ page==='Staff'?<>{header('Center staff','Manage teacher and assistant accounts.',<button className="primary" onClick={()=>open('Add staff')}><Plus/>Add staff</button>)}<section className="panel pad"><h2>{s.students.length} students · {s.groups.length} groups · {money(total(s.payments))} collected</h2>{v.staff.map(x=><div key={x.id} className="line"><b>{x.name}</b><span className="capitalize">{x.role} · {x.id}</span></div>)}</section></>:
+ <>{header('Homework','Review deadlines and submissions by group.',<><button className="outline" onClick={()=>run(()=>workbook(s,roster,tasks))}><Download/>Excel</button><button className="primary" onClick={()=>open('New assignment')}><Plus/>Assignment</button></>)}
+ {selector}<section className="panel scroll"><table><thead><tr><th>Student</th>{tasks.map(t=><th key={t.id}>{t.name}<small>{date(t.deadline,true)} · {clock(t.deadline)}</small></th>)}</tr></thead><tbody>{roster.map(p=><tr key={p.id}><td>{studentRow(p)}{tasks.filter(t=>status(s,t,p.id)==='Missing').length>=3&&<small className="danger">3+ missed</small>}</td>{tasks.map(t=>{const st=status(s,t,p.id),doc=s.work.find(w=>w.sid===p.id&&w.task===t.id)?.doc
+ const tag=<span className={'pill '+tones[st]}>{st}</span>
+ return <td key={t.id}>{doc&&!demo?<a href={'/api/center?doc='+doc}>{tag} ↓</a>:tag}</td>})}</tr>)}</tbody></table></section>
+ <button className="outline" onClick={()=>open('Parent reminders')}>Review missing work</button></>}
+ </main></div>
+ {toast&&<div className="toast" role="status"><CheckCircle2/>{toast}</div>}
+ {modal&&<Modal title={modal} onClose={close}>
+ {errorBox}
+ {modal==='Reset demo'&&<><p>Replace this browser’s demo changes with the original data?</p><button className="primary" onClick={()=>useDemo(0,true)}>Restore demo</button></>}
+ {modal==='Classroom QR'&&<Classroom demo={demo} gid={g.id}/>}
+ {(modal==='Scan pass'||modal==='Scan classroom')&&<><Camera onRead={scan}/><form onSubmit={e=>{e.preventDefault();scan(String(new FormData(e.currentTarget).get('id')))}}><Field label={family?'Classroom code':'Student ID or QR code'} name="id"/>{demo&&!family&&<small>Try STU-1003 for payment or STU-1009 for check-in.</small>}<button className="primary" disabled={busy}>Check in</button></form></>}
+ {modal==='Student details'&&target&&<><div className="between"><b>{target.name} · {target.id}</b>{badge(target)}</div><QR value={target.token}/><button className="outline full" onClick={()=>window.print()}><Printer/>Print pass</button><div className="line">Attendance{actions(target)}</div><form onSubmit={form(async f=>save({type:'quiz',sid:target.id,value:Number(f.get('score'))},'Score saved'))}><Field label="Quiz score / 100" type="number" min={0} max={100} name="score" defaultValue={target.quiz}/><button className="primary" disabled={busy}>Save score</button></form></>}
+ {(modal==='Add walk-in'||modal==='Collect cash')&&<form onSubmit={form(async f=>save({type:modal==='Add walk-in'?'walk':'pay',sid,name:String(f.get('name')),parent:String(f.get('parent')),phone:String(f.get('phone')),value:g.fee-discount,discount},'Cash recorded · Present'))}>
+ {modal==='Add walk-in'?<>{demo&&<small>Use fictional numbers only. Try 01000000001 and 01100000002.</small>}<Field label="Student name" name="name"/><Field label="Student phone" name="phone" type="tel"/><Field label="Parent phone" name="parent" type="tel"/></>:<h3>{person?.name} · {sid}</h3>}
+ <p>{g.grade} · {g.name} · {g.mode} · {money(g.fee)}</p>
+ <label>Discount (EGP)<input type="number" min={0} max={g.fee-1} value={discount||''} placeholder="0" onChange={e=>reduce(+e.target.value)}/></label>
+ <button className="primary" disabled={busy||!!d.closed}><Banknote/>{d.closed?'Drawer closed':'Collect '+money(g.fee-discount)+' & check in'}</button>
+ {modal==='Collect cash'&&!arrived(s,sid)&&<button className="outline" type="button" disabled={busy} onClick={()=>run(()=>save({type:'allow',sid},'Grace used · Present'))}>Allow once · Pay next time</button>}</form>}
+ {modal==='New assignment'&&<form onSubmit={form(async f=>save({type:'assign',name:String(f.get('name')),deadline:new Date(String(f.get('deadline'))).getTime(),grace:Number(f.get('grace'))},'Assignment added'))}><Field name="name" label="Title"/><Field type="datetime-local" name="deadline" label="Deadline (your device time)"/><Field name="grace" label="Grace period in minutes" type="number" defaultValue={0} min={0} max={1440}/><button className="primary" disabled={busy}>Assign to {g.name}</button></form>}
+ {modal==='Parent reminders'&&<><p>Review each message before sending.</p>{roster.filter(p=>tasks.some(t=>status(s,t,p.id)==='Missing')).map(p=><div key={p.id} className="line">{p.name}{!demo&&p.parent?<a className="textbtn" target="_blank" rel="noreferrer" href={'https://wa.me/'+p.parent.slice(1)+'?text='+encodeURIComponent('Please check the parent portal for missing homework for '+p.name+'.')}>WhatsApp <ArrowUpRight/></a>:<small>Demo only</small>}</div>)}</>}
+ {modal==='Add staff'&&<form onSubmit={form(async f=>save({type:'staff',name:String(f.get('name')),role:f.get('role') as 'teacher'|'assistant'},'Staff added'))}><Field label="Full name" name="name"/><label>Role<select name="role"><option value="assistant">Assistant</option><option value="teacher">Teacher</option></select></label><button disabled={busy} className="primary">Create account</button></form>}
+ {modal==='New credentials'&&<><p>Shown once. Give each person their own details privately. They must change the password at sign-in.</p>{issued.map(x=><div key={x.id}><b>{x.role} · {x.id}</b><p><code>{x.password}</code></p></div>)}</>}
+ {modal==='Confirm shift close'&&<><p>Counted {money(+amount)}. Difference {money(+amount-d.expected)}. This locks your cash entries for today.</p><button className="primary" disabled={busy} onClick={()=>run(()=>save({type:'close',day:day(),value:+amount},'Shift closed'))}>Confirm close</button></>}
+ {modal==='Receipt'&&receipt&&<><small>Receipt {receipt.id}</small><h2>{name(receipt.sid)}</h2><div className="line">{date(receipt.at)}<b>{clock(receipt.at)}</b></div><div className="line">Collected by <b>{receipt.by}</b></div><div className="line">Discount <b>{money(receipt.discount)}</b></div><div className="line">Cash <b>{money(receipt.value)}</b></div>{receipt.reason&&<p>Reversal · {receipt.reason}</p>}<button className="outline" onClick={()=>window.print()}><Printer/>Print receipt</button>
+ {!family&&!d.closed&&!receipt.voidOf&&receipt.by===u.id&&day(receipt.at)===day()&&!s.payments.some(x=>x.voidOf===receipt.id)&&<form onSubmit={form(async f=>save({type:'void',id:receipt.id,reason:String(f.get('reason'))},'Reversal recorded'))}><Field name="reason" label="Reason for reversal"/><button disabled={busy} className="outline danger">Reverse payment</button></form>}</>}
+ </Modal>}
+ </div>
+}
+const tones={'On time':'green','Missing':'red','Open':'blue','Late':'amber'}

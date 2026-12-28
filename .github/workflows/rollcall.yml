@@ -33,8 +33,11 @@ jobs:
       - run: npm install
       - run: npm run db:setup
       - run: npm test
+      - run: npm run demo
       - run: npm run build
+      - run: npx playwright install chromium --only-shell
       - run: |
           npm start &
           curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://localhost:3000/ >/dev/null
           node scripts/smoke.mjs
+          node scripts/browser.mjs
