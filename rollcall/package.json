@@ -22,7 +22,8 @@
     "qrcode": "^1.5.4",
     "jsqr": "^1.4.0",
     "exceljs": "^4.4.0",
-    "dotenv": "^16.6.1"
+    "dotenv": "^16.6.1",
+    "lucide-react": "^0.468.0"
   },
   "devDependencies": {
     "prisma": "^6.19.0",
@@ -34,6 +35,8 @@
     "@types/qrcode": "^1.5.5",
     "tailwindcss": "^4.1.0",
     "@tailwindcss/postcss": "^4.1.0",
-    "postcss": "^8.5.6"
+    "postcss": "^8.5.6",
+    "esbuild": "^0.25.12",
+    "@playwright/test": "^1.56.0"
   }
 }

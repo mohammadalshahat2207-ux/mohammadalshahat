@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model Center {
+  id String @id
+  name String
+  revision Int @default(0)
+  state Json
+  users Account[]
+  journal Entry[]
+  documents Document[]
+}
+
+model Account {
+  id String @id
+  centerId String
+  center Center @relation(fields:[centerId], references:[id])
+  name String
+  role String
+  hash String
+  rotate Boolean @default(true)
+  phone String?
+  sessions Session[]
+  children FamilyLink[]
+  @@unique([centerId, phone])
+}
+
+model FamilyLink {
+  parentId String
+  parent Account @relation(fields:[parentId], references:[id])
+  studentId String
+  @@id([parentId,studentId])
+}
+
+model Session {
+  digest String @id
+  userId String
+  user Account @relation(fields:[userId], references:[id])
+  expires DateTime
+  @@index([expires])
+}
+
+model Attempt {
+  key String @id
+  count Int @default(1)
+  expires DateTime
+}
+
+model Entry {
+  id String @id
+  centerId String
+  center Center @relation(fields:[centerId], references:[id])
+  actor String
+  created DateTime @default(now())
+  event Json
+  @@index([centerId,created])
+}
+
+model Document {
+  id String @id
+  centerId String
+  center Center @relation(fields:[centerId], references:[id])
+  student String
+  mime String
+  bytes Bytes
+}

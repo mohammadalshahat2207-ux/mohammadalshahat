@@ -15,7 +15,7 @@ jobs:
           POSTGRES_PASSWORD: ci-only
           POSTGRES_DB: pilot
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+        options: --health-cmd pg_isready -U postgres --health-interval 5s --health-retries 10
     defaults:
       run:
         working-directory: rollcall
@@ -26,9 +26,15 @@ jobs:
       PILOT_PASSWORD: 'Ephemeral-CI-only-3920'
       APP_ORIGIN: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm install --ignore-scripts
-      - run: node --version
+      - run: npm install
+      - run: npm run db:setup
+      - run: npm test
+      - run: npm run build
+      - run: |
+          npm start &
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://localhost:3000/ >/dev/null
+          node scripts/smoke.mjs
