@@ -75,8 +75,13 @@ try{
  await page.getByLabel('Filter grade').selectOption('Grade 11')
  assert.equal(await page.locator('.coursegrid section').count(),1)
  await leave()
- for(const width of [1440,1024,768,390,320]){
-  await page.setViewportSize({width,height:844})
+ for(const width of [1440,1024,768,624,390,320]){
+  await page.setViewportSize({width,height:width===624?538:844})
+  if(width<=790){
+   const title=await page.locator('.schoolcopy h1').boundingBox()
+   const art=await page.locator('.postcard .campus').boundingBox()
+   assert.ok(title.x+title.width<=art.x+2,'header text and campus must not overlap at '+width)
+  }
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'sign in width '+width)
  }
  await enter('Assistant')

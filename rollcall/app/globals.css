@@ -261,7 +261,7 @@ tr:hover td{background:#f8fbfa}
 @media(max-width:1020px){.entrystage{grid-template-columns:41% 59%}.access{padding:33px}.postcard h1{font-size:40px}.schoolcopy{padding-inline:8%}.entrybar{min-height:73px}.credit{min-height:66px}.coursegrid{gap:12px}.coursegrid .row{width:100%}}
 @media(max-width:790px){
  .gateway{padding:0 20px}.entrybar,.credit,.entrystage{max-width:548px}.workspace>.credit{max-width:none}
- .entrystage{display:block;border-radius:18px}.postcard{min-height:130px}.schoolcopy{padding:20px 22px}.postcard h1{font-size:24px;margin:6px 0;max-width:64%}.postcard h1 br{display:none}.postcard h1 br:after{content:" "}.schoolcopy .place{font-size:11px}.postcard p{font-size:12px;max-width:57%}.postcard .campus{width:40%}.postcard p.sub{display:none}
+ .entrystage{display:block;border-radius:18px}.postcard{min-height:130px}.schoolcopy{padding:20px 22px}.postcard h1{font-size:24px;margin:6px 0;max-width:64%}.postcard h1 br{display:none}.postcard h1 br:after{content:" "}.schoolcopy .place{font-size:11px}.postcard p{font-size:12px;max-width:57%}.postcard .campus{width:40%;left:auto;right:0;mask-image:linear-gradient(to right,transparent,#000 16%)}.postcard h1{max-width:56%}.postcard p.sub{display:none}
  .access{padding:25px 28px}.access fieldset{margin-top:17px}.access form{margin-top:15px}.roles button{min-height:64px;padding:10px 4px;gap:4px}.credit{font-size:11px}
  .entrybar .row{gap:14px;width:auto}.entrybar .pilot{font-size:11px}.entrybar .how{font-size:12px}
  .visitHero{min-height:165px}.coursegrid{grid-template-columns:1fr}.visitHero h1{margin:10px 0}.visitHero p{font-size:14px}
@@ -273,7 +273,7 @@ tr:hover td{background:#f8fbfa}
  .access{padding:22px 18px}.access h2{font-size:24px}.access>p{font-size:13px;margin-top:5px}.access legend span,.step span{font-size:13px}
  .roles{gap:7px;margin-top:9px}.roles button{font-size:12px}.roles .chosencheck{width:13px;height:13px;right:4px;top:5px}.purpose{font-size:12px;min-height:43px}
  .access form{gap:9px;margin-top:12px}.codebox input,.enter{min-height:45px}.privacy{margin:11px 0 0;font-size:11px}.example,.example button{font-size:12px}
- .postcard{min-height:104px}.postcard h1{font-size:21px;max-width:60%}.postcard h1 br{display:block}.postcard p{display:none}.schoolcopy{padding:16px 18px}.postcard .campus{width:45%;max-width:205px}
+ .postcard{min-height:104px}.postcard h1{font-size:clamp(18px,5.4vw,21px);max-width:55%}.postcard h1 br{display:block}.postcard p{display:none}.schoolcopy{padding:16px 18px}.postcard .campus{width:45%;max-width:205px}
  .credit{justify-content:center;text-align:center;flex-direction:column;gap:3px;padding:15px 0}
  header{min-height:57px;gap:9px;font-size:12px}header .pilot{font-size:10px;padding:3px 7px}header .signout{padding-left:9px;font-size:12px;gap:5px}
  .familyhero{grid-template-columns:1fr}.familyhero .panel{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px}.familyhero h2{margin:0;font-size:16px;white-space:nowrap}.familyhero .row{width:auto}
@@ -281,3 +281,32 @@ tr:hover td{background:#f8fbfa}
 }
 @media(max-width:375px){.gateway{padding:0 8px}.access{padding:18px 13px}.privacy{font-size:10.5px}.entrybar>.pilot{display:none}header .pilot{display:none}header .signout{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:790px) and (max-height:680px){
+ .entrybar{min-height:52px}
+ .entrybar .brand{font-size:20px}
+ .entrybar .brand span{width:29px;height:29px;border-radius:9px}
+ .postcard{min-height:60px}
+ .postcard .campus{max-width:111px;width:32%}
+ .schoolcopy{padding:12px 18px}
+ .schoolcopy .place,.schoolcopy p{display:none}
+ .schoolcopy h1{font-size:20px;max-width:64%;margin:5px 0}
+ .schoolcopy h1 br{display:none}
+ .access{padding:15px 20px}
+ .access h2{font-size:22px}
+ .access>p,.privacy{font-size:12px;margin-top:4px}
+ .access fieldset,.access form{margin-top:11px}
+ .roles{margin-top:8px;gap:6px}
+ .roles button{flex-direction:row;min-height:40px;font-size:12px;gap:6px;padding:8px 5px}
+ .roles button svg{width:17px;height:17px}
+ .roles .chosencheck{display:none}
+ .purpose{min-height:0;padding-top:7px;font-size:12px}
+ .access form{gap:7px}
+ .example{margin-top:0}
+ .codebox input,.enter{min-height:41px}
+ .privacy{margin-top:9px}
+ .credit{min-height:44px;padding-block:12px}
+}
+@media(max-width:425px) and (max-height:680px){
+ .roles button{flex-direction:column;gap:2px}
+}
