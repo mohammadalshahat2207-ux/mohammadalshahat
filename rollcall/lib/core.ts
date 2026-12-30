@@ -7,9 +7,10 @@ export type Visit = {sid:string,at:number,by:string,grace:boolean}
 export type Task = {id:string,gid:string,name:string,deadline:number,grace:number}
 export type Work = {sid:string,task:string,at:number,doc?:string}
 export type Close = {by:string,day:string,expected:number,counted:number,at:number}
-export type State = {groups:Group[],students:Student[],payments:Payment[],visits:Visit[],tasks:Task[],work:Work[],closes:Close[]}
+export type Lesson = {gid:string,day:string,body:string,by:string,at:number}
+export type State = {lessons?:Lesson[],groups:Group[],students:Student[],payments:Payment[],visits:Visit[],tasks:Task[],work:Work[],closes:Close[]}
 export type View = {state:State,user:User,revision:number,center:string,staff:User[]}
-export type Command = {type:string,gid?:string,sid?:string,name?:string,parent?:string,phone?:string,value?:number,discount?:number,id?:string,reason?:string,task?:string,deadline?:number,grace?:number,token?:string,file?:string,role?:Role,day?:string}
+export type Command = {scores?:{id:string,value:number}[],body?:string,type:string,gid?:string,sid?:string,name?:string,parent?:string,phone?:string,value?:number,discount?:number,id?:string,reason?:string,task?:string,deadline?:number,grace?:number,token?:string,file?:string,role?:Role,day?:string}
 export const money=(n:number)=>n.toLocaleString('en-US')+' EGP'
 export const zone='Africa/Cairo'
 export const day=(n=Date.now())=>new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(n)
@@ -59,7 +60,7 @@ export function scoped(s:State,u:User):State{
  const mine=(id:string)=>u.role==='student'?u.id===id:!!u.children?.includes(id)
  const students=s.students.filter(x=>mine(x.id)).map(x=>({...x,token:u.role==='student'?x.token:'',phone:'',parent:''}))
  const group=(g:string)=>students.some(x=>x.gid===g)
- return {students,groups:s.groups.filter(x=>group(x.id)),payments:s.payments.filter(x=>mine(x.sid)),visits:s.visits.filter(x=>mine(x.sid)),tasks:s.tasks.filter(x=>group(x.gid)),work:s.work.filter(x=>mine(x.sid)),closes:[]}
+ return {lessons:s.lessons?.filter(x=>group(x.gid))||[],students,groups:s.groups.filter(x=>group(x.id)),payments:s.payments.filter(x=>mine(x.sid)),visits:s.visits.filter(x=>mine(x.sid)),tasks:s.tasks.filter(x=>group(x.gid)),work:s.work.filter(x=>mine(x.sid)),closes:[]}
 }
 export function apply(s:State,u:User,c:Command,now=Date.now()){
  const by=u.id,at=now,g=s.groups.find(g=>g.id===c.gid)
@@ -75,6 +76,28 @@ export function apply(s:State,u:User,c:Command,now=Date.now()){
   s.work.push({task:t.id,sid:by,at,doc:uid()});return
  }
  check(staff,'Staff access required.')
+ if(c.type==='lesson'){
+  check(u.role==='teacher'||u.role==='admin','Only a teacher or admin can publish a lesson.')
+  check(c.day===day(at),'The date changed. Reopen your class.')
+  check(typeof c.body==='string'&&c.body.trim().length>=2&&c.body.length<=600,'Write a lesson note of 2–600 characters.')
+  const current={gid:g.id,day:c.day,body:c.body.trim(),by,at}
+  s.lessons=[current,...(s.lessons||[]).filter(x=>x.gid!==g.id||x.day!==c.day)]
+  return
+ }
+ if(c.type==='scores'){
+  check(['teacher','admin'].includes(u.role),'Teacher access required.')
+  check(Array.isArray(c.scores)&&c.scores.length>0&&c.scores.length<=s.students.length,'Enter at least one score.')
+  const seen=new Set<string>()
+  const rows=c.scores.map(row=>{
+   const student=s.students.find(p=>p.gid===g.id&&p.id===row?.id)
+   check(student&&!seen.has(student.id),'Check the class roster.')
+   check(typeof row.value==='number'&&Number.isInteger(row.value)&&row.value>=0&&row.value<=100,'Use whole scores from 0 to 100.')
+   seen.add(student.id)
+   return {student,value:row.value}
+  })
+  for(const row of rows)row.student.quiz=row.value
+  return
+ }
  if(c.type==='assign'){
   const deadline=c.deadline,grace=amount(c.grace)
   check(typeof deadline==='number'&&Number.isSafeInteger(deadline)&&deadline>at&&deadline<at+366*86400000&&grace<=1440,'Choose a future deadline within a year and up to 24 hours of grace.')

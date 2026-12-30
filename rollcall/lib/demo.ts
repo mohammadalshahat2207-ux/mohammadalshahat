@@ -3,7 +3,7 @@ import {seed,scoped,uid,check,day,type State,type User,type View,type Role} from
 export type Demo = State & { staff:User[], parents:User[], rev:number, stamp:string }
 export const storageKey='rollcall-demo-v2'
 const owner:User={role:'admin',id:'ADM-1001',name:'Center owner'}
-const staff:User[]=[{role:'assistant',name:'Sara Ali',id:'AST-1001'},{role:'teacher',name:'Ahmed Ali',id:'TCH-1001'},owner]
+const staff:User[]=[{role:'assistant',name:'Sara Ali',id:'AST-1001'},{role:'teacher',name:'Mr. Mohamad Ahmad',id:'TCH-1001'},owner]
 
 export function fresh(now=Date.now()):Demo{
  const data=seed(now)
@@ -20,7 +20,7 @@ export function demoView(data:Demo,role:Role,input:string):View{
  const u:User|undefined=p?{id:p.id,name:p.name,role:'student'}:[...data.parents,...data.staff].find(x=>x.id===id)
  check(u,'Code not found. Use the example for this role or check your code.')
  check(u.role===role,'That code belongs to a different role. Choose '+u.role+' or use the example below.')
- return {user:u,state:scoped(data,u),staff:u.role==='admin'?data.staff:[],revision:data.rev,center:'Nile Learning Center'}
+ return {user:u,state:scoped(data,u),staff:u.role==='admin'?data.staff:[],revision:data.rev,center:'Demo'}
 }
 export function linkWalkIn(data:Demo){
  const p=data.students.at(-1)!
@@ -42,7 +42,12 @@ export function addStaff(data:Demo,name:string,role:Role){
 }
 export function readDemo(){
  const raw=localStorage.getItem(storageKey)
- if(raw)return JSON.parse(raw) as Demo
+ if(raw){
+  const d=JSON.parse(raw) as Demo
+  const teacher=d.staff.find(x=>x.id==='TCH-1001')
+  if(teacher)teacher.name='Mr. Mohamad Ahmad'
+  return d
+ }
  const d=fresh()
  // Preserve records from the first pilot, including students added at the door.
  const old=localStorage.getItem('rollcall-demo-1')

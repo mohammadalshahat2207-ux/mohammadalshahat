@@ -21,3 +21,27 @@ test('new staff, walk-in and sibling codes survive a reload',()=>{
   assert.equal(demoView(saved,'parent',parent.id).state.students.length,n)
  }
 })
+
+test('a class recap reaches just its own students and families',()=>{
+ const d=fresh(),t=demoView(d,'teacher','TCH-1001').user
+ assert.equal(t.name,'Mr. Mohamad Ahmad')
+ const c={type:'lesson',gid:'A',body:'Practice factoring',day:d.stamp}
+ assert.throws(()=>apply(d,d.staff[0],c))
+ apply(d,t,c)
+ apply(d,t,{...c,body:'Practice factoring, page 7'})
+ assert.equal(demoView(d,'student','STU-1001').state.lessons?.length,1)
+ assert.equal(demoView(d,'parent','PAR-1001').state.lessons?.[0].body,'Practice factoring, page 7')
+ assert.equal(demoView(d,'student','STU-1015').state.lessons?.length,0)
+})
+test('bulk scores reject invalid or cross-group rows without partial writes',()=>{
+ const d=fresh(),t=demoView(d,'teacher','TCH-1001').user
+ const c={type:'scores',gid:'A',scores:[{id:'STU-1001',value:0},{id:'STU-1002',value:98}]}
+ const before=d.students[0].quiz
+ for(const bad of [{id:'STU-1016',value:72},{id:'STU-1003',value:101},{id:'STU-1001',value:2}]){
+  assert.throws(()=>apply(d,t,{...c,scores:[c.scores[0],bad]}))
+  assert.equal(d.students[0].quiz,before)
+ }
+ apply(d,t,c)
+ assert.equal(demoView(d,'student','STU-1001').state.students[0].quiz,0)
+ assert.equal(d.students[1].quiz,98)
+})

@@ -1,10 +1,15 @@
-import React,{useState,useRef} from 'react'
-import {GraduationCap,Users,ClipboardCheck,Presentation,ShieldCheck,UserRound,ArrowRight,CheckCircle2,KeyRound,HelpCircle,MapPin,Clock3,CalendarDays,ArrowDownToLine,LogOut,BookOpen,Eye,EyeOff} from 'lucide-react'
+import React,{useState} from 'react'
+import {GraduationCap,Users,ClipboardCheck,Presentation,ShieldCheck,UserRound,ArrowRight,KeyRound,Clock3,CalendarDays,LogOut,BookOpen,Eye,EyeOff,ChevronRight,ArrowLeft} from 'lucide-react'
 import type {Role,Group} from '../lib/core'
 import {money} from '../lib/core'
-import {Campus} from './campus'
 
-export const brand=<div className="brand"><span><GraduationCap/></span>Rollcall</div>
+export const brand=<div className="brand">
+ <svg viewBox="0 0 36 36" aria-hidden="true" fill="none">
+  <rect width="36" height="36" rx="10" fill="#294EC9"/>
+  <path d="M7 11L16 15V28L7 24Z" fill="#acc3ff"/>
+  <path d="M19 15L29 10V23L19 28Z" fill="#fff"/>
+  <path d="M12 8L17.5 11L24 6" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+ </svg>Rollcall</div>
 export function Credit(){
  return <footer className="credit"><span>© {new Date().getFullYear()} Rollcall. All rights reserved.</span><span>Created by <strong>ENG ALSHAHAT</strong></span></footer>
 }
@@ -18,52 +23,87 @@ export const roles=[
 ] as const
 export type Portal=Role|'user'
 type EntryProps={demo:boolean,initial:Portal,busy:boolean,error:string,notice:string,rotate:boolean,passwordForm:React.ReactNode,clear:()=>void,login:(role:Portal,id:string,password:string)=>void}
-export function Entry({demo,initial,busy,error,notice,rotate,passwordForm,clear,login}:EntryProps){
- const [role,choose]=useState<Portal>(initial)
- const [code,setCode]=useState(''),[show,reveal]=useState(false),[guide,help]=useState(false)
- const selected=roles.find(r=>r.key===role)!
- const input=useRef<HTMLInputElement>(null)
- function example(){setCode(selected.code);clear();input.current?.focus()}
- return <div className="gateway">
- <div className="entrybar">{brand}<div className="row">{demo&&<span className="pilot">Interactive demo</span>}<button className="how" aria-expanded={guide} onClick={()=>help(!guide)}><HelpCircle/>{guide?'Close help':'How to sign in'}</button></div></div>
- <main className="entrystage">
- <section className="postcard">
-  <div className="schoolcopy"><div className="place"><MapPin/>Nasr City, Cairo</div>
-  <h1>Nile Learning <br/>Center<span>.</span></h1>
-  <p>Mathematics with Ahmed Ali</p><p className="sub">Grades 10 &amp; 11</p></div>
-  <Campus/>
- </section>
- <section className="access">
- {rotate?<><h2>Set a new password</h2><p>Choose your own password before opening your portal.</p>{passwordForm}</>:<>
- <h2>Sign in to Rollcall</h2>
- <p>{demo?'Choose your role, then enter a code or try the example.':'Choose your role and enter your center credentials.'}</p>
- {guide&&<div className="helpbox" role="note">{demo?'Select a role below. Tap “Use code” to fill in the example, then sign in. To explore another portal, select Sign out. The User portal is a read-only visitor view.':'Use the ID and password issued by your center. Contact your center administrator if you need a new code.'}</div>}
- <fieldset disabled={busy}><legend>1 <span>Choose your role</span></legend>
- <div className="roles">{roles.filter(r=>demo||r.key!=='user').map(({key,name,icon:Icon})=><button type="button" aria-pressed={key===role} key={key} onClick={()=>{choose(key);setCode('');clear()}}><Icon/>{name}{key===role&&<CheckCircle2 className="chosencheck"/>}</button>)}</div>
- </fieldset>
- <div className="purpose" aria-live="polite">{selected.desc}</div>
- <form onSubmit={e=>{e.preventDefault();login(role,code.trim().toUpperCase(),String(new FormData(e.currentTarget).get('password')||''))}}>
- <label htmlFor="account-code" className="step">2 <span>Enter your {selected.name.toLowerCase()} code</span></label>
- <div className="codebox"><KeyRound/><input id="account-code" aria-label={demo?selected.name+' code':'Account ID'} name="id" ref={input} maxLength={48} autoComplete={demo?'off':'username'} spellCheck={false} autoCapitalize="characters" placeholder={'e.g. '+selected.code} required value={code} onChange={e=>{setCode(e.target.value);clear()}}/></div>
- {demo?<div className="example"><span>Demo code <b>{selected.code}</b></span><button type="button" onClick={example}>Use code <ArrowDownToLine/></button></div>:<label>Password<div className="codebox"><KeyRound/><input type={show?'text':'password'} aria-label="Password" name="password" autoComplete="current-password" required/><button type="button" aria-label={show?'Hide password':'Show password'} onClick={()=>reveal(!show)}>{show?<EyeOff/>:<Eye/>}</button></div></label>}
- {error&&<div className="error" role="alert">{error}</div>}
- <button className="primary enter" disabled={busy}>{busy?'Signing in…':'Sign in as '+selected.name}<ArrowRight/></button>
- </form>
- </>}
- {notice&&<p role="status">{notice}</p>}{rotate&&error&&<div role="alert" className="error">{error}</div>}
- {demo&&<small className="privacy">Demo only · Use fictional information on this device.</small>}
- </section>
- </main>
- <Credit/>
+
+function Surface(){
+ // Project a sine surface onto the graph paper, drawing strips back to front.
+ const point=(u:number,v:number)=>{
+  const z=Math.sin(u*1.2+v*.86)*Math.cos(v*.74)*50+Math.sin(v*1.6)*18
+  return [(218+u*49-v*33).toFixed(1),(124+u*12+v*17-z).toFixed(1)].join(',')
+ }
+ const ticks=Array.from({length:33},(_,i)=>(i-16)/6)
+ return <svg className="surface" viewBox="0 0 436 258" fill="none" aria-hidden="true">
+  <defs><pattern id="graph" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#7396d8" strokeWidth=".8" opacity=".3"/></pattern>
+  <linearGradient id="ribbon" x1="0" x2=".9" y1="0" y2=".8"><stop stopColor="#f8fbff"/><stop offset=".55" stopColor="#c2d6ff"/><stop offset="1" stopColor="#8aaafa"/></linearGradient></defs>
+  <rect width="436" height="258" fill="url(#graph)"/>
+  <g stroke="#547cc6" strokeDasharray="3 5" opacity=".7"><path d="M218 0V258M0 124H436"/></g>
+  {ticks.slice(1).map((v,i)=>{
+   const back=ticks.map(u=>point(u,ticks[i]))
+   const front=ticks.map(u=>point(u,v))
+   return <g key={i} stroke="#315fc1" strokeWidth=".85" strokeLinejoin="round">
+    <polygon fill="url(#ribbon)" points={[...back,...front.slice().reverse()].join(' ')}/>
+    <path d={front.map((p,k)=>'M'+back[k]+'L'+p).join(' ')}/>
+   </g>
+  })}
+  <circle cx="218" cy="124" r="5.5" stroke="white" strokeWidth="2" fill="#f2784e"/>
+ </svg>
+}
+
+export function Entry({demo,busy,error,notice,rotate,passwordForm,clear,login}:EntryProps){
+ const [code,setCode]=useState(''),[show,reveal]=useState(false)
+ const normalized=code.toUpperCase().trim()
+ const role=roles.find(r=>normalized.startsWith(r.code.slice(0,4)))
+ const teacher=roles.find(r=>r.key==='teacher')!
+ return <div className="start">
+  <div className="startbar">{brand}<span>{demo?'Interactive demo':'Center portal'}</span></div>
+  <main className="startbody">
+   <section className="welcome">
+    <Surface/>
+    <div className="intro">
+     <div className="eyebrow">Tutoring center</div>
+     <h1>Demo</h1>
+     <p>Mr. Mohamad Ahmad <span>·</span> Mathematics</p>
+     {demo&&<button className="primary" disabled={busy} onClick={()=>login('teacher',teacher.code,'')}>Open teacher workspace <ArrowRight/></button>}
+    </div>
+   </section>
+   <div className={'entrypanels'+(demo?'':' single')}>
+    <section className="login">
+     <h2>{rotate?'Set your password':'Sign in with a code'}</h2>
+     {rotate?passwordForm:<>
+      <p>{demo?'Enter a student, parent or staff code.':'Use the credentials issued by your center.'}</p>
+      <form onSubmit={e=>{
+       e.preventDefault()
+       login(role?.key||'student',normalized,String(new FormData(e.currentTarget).get('password')||''))
+      }}>
+       <label htmlFor="account-code">Access code</label>
+       <div className="codebox"><KeyRound/><input id="account-code" name="id" autoComplete={demo?'off':'username'} maxLength={48} spellCheck={false} placeholder="e.g. STU-1001" required value={code} onChange={e=>{setCode(e.target.value);clear()}}/>{role&&<small>{role.name}</small>}</div>
+       {!demo&&<label>Password<div className="codebox"><KeyRound/><input aria-label="Password" name="password" type={show?'text':'password'} autoComplete="current-password" required/><button type="button" aria-label={show?'Hide password':'Show password'} onClick={()=>reveal(!show)}>{show?<EyeOff/>:<Eye/>}</button></div></label>}
+       <button className="primary" disabled={busy}>{busy?'Signing in…':'Sign in'}<ArrowRight/></button>
+      </form>
+     </>}
+     {error&&<div role="alert" className="error">{error}</div>}
+     {notice&&<p role="status">{notice}</p>}
+     {demo&&<small className="privacy">Use sample data only. Changes stay in this browser.</small>}
+    </section>
+    {demo&&<section className="quick">
+     <h2>Try another role</h2><p>Select a role to open its sample account.</p>
+     <div className="quicklist">{roles.filter(r=>r.key!=='teacher').map(({key,name,icon:Icon,code})=>
+      <button disabled={busy} key={key} aria-label={'Open '+name+' demo'} onClick={()=>login(key,code,'')}>
+       <Icon/><b>{key==='user'?'Visitor':name}</b><code>{code}</code><ChevronRight/>
+      </button>)}</div>
+    </section>}
+   </div>
+  </main>
+  <Credit/>
  </div>
 }
 
 export function Visitor({groups,leave}:{groups:Group[],leave:()=>void}){
  const [grade,setGrade]=useState('All')
- return <div className="gateway"><div className="entrybar">{brand}<span className="pilot">Visitor demo</span><button className="how" onClick={leave}><LogOut/>Sign out</button></div>
- <main className="visit">
- <section className="visitHero"><div><div className="place"><MapPin/>Nasr City, Cairo</div><h1>Nile Learning Center</h1><p>Mathematics with Ahmed Ali</p></div><Campus/></section>
+ return <div className="start">
+ <div className="startbar">{brand}<button className="signout" onClick={leave}><LogOut/>Sign out</button></div>
+ <main className="startbody visit">
+ <section className="welcome"><Surface/><div className="intro"><div className="eyebrow">Tutoring center</div><h1>Demo</h1><p>Mr. Mohamad Ahmad · Mathematics</p></div></section>
  <div className="between"><h2>Class schedule</h2><select aria-label="Filter grade" value={grade} onChange={e=>setGrade(e.target.value)}><option value="All">All grades</option>{[...new Set(groups.map(x=>x.grade))].map(x=><option key={x}>{x}</option>)}</select></div>
  <div className="coursegrid">{groups.filter(g=>grade==='All'||grade===g.grade).map(g=><section className="panel pad" key={g.id}><div className="between"><span className="pill blue">{g.grade}</span><BookOpen/></div><h2>{g.name}</h2><p className="row"><CalendarDays/>{g.time.split('/')[0]}</p><p className="row"><Clock3/>{g.time.split('/')[1]} · Cairo</p><div className="line"><strong>{money(g.fee)}</strong>{g.mode}</div></section>)}</div>
- <p>For enrollment, ask the front desk for your student and parent codes.</p></main><Credit/></div>
+ <p>Ask the front desk for your student and parent codes.</p></main><Credit/></div>
 }

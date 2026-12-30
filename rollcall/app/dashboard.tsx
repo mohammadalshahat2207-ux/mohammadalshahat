@@ -1,13 +1,13 @@
 'use client'
 import React,{useState,useEffect,useRef,type FormEvent} from 'react'
-import {GraduationCap,Users,Check,ScanLine,UserPlus,Search,BookOpen,Wallet,ClipboardCheck,Settings,LogOut,PanelLeft,Clock3,Building2,Plus,ArrowRight,CalendarDays,Download,ChevronRight,X,Banknote,ShieldCheck,ArrowUpRight,DoorOpen,UserCheck,AlarmClock,RotateCcw,School,ReceiptText,CheckCircle2,QrCode,Printer,Info,LockKeyhole} from 'lucide-react'
+import {GraduationCap,Users,Check,ScanLine,UserPlus,Search,BookOpen,Wallet,ClipboardCheck,Settings,LogOut,PanelLeft,Clock3,Building2,Plus,ArrowRight,CalendarDays,Download,ChevronRight,X,Banknote,ShieldCheck,ArrowUpRight,DoorOpen,UserCheck,AlarmClock,RotateCcw,School,ReceiptText,CheckCircle2,QrCode,Printer,Info,LockKeyhole,NotebookPen,ListChecks,FileText,PenLine,BookMarked,ArrowLeft,ChevronDown} from 'lucide-react'
 import {seed,apply,paid,day,clock,drawer,status,scoped,total,zone,arrived,money,type State,type User,type View,type Command,type Student,type Payment,type Task} from '../lib/core'
 import QRCode from 'qrcode'
 import {Entry,Visitor,Credit,brand,type Portal} from './entry'
 import {fresh,readDemo,storageKey,persist,linkWalkIn,addStaff,saveDoc,downloadDoc,clearDocs,demoView,type Demo} from '../lib/demo'
 const date=(at:number,short=false)=>new Date(at).toLocaleDateString('en-GB',{timeZone:zone,day:'numeric',month:'short',...(short?{}:{weekday:'long',year:'numeric'})})
 function initials(name:string){return name.split(' ').slice(0,2).map(v=>v[0]).join('').toUpperCase()}
-const nav=[['Attendance',ClipboardCheck],['Students',Users],['Cash register',Wallet],['Homework',BookOpen],['Close shift',DoorOpen],['Staff',ShieldCheck],['Settings',Settings]] as const
+const nav=[['Attendance',ClipboardCheck],['Homework',BookOpen],['Students',Users],['Cash register',Wallet],['Close shift',DoorOpen],['Staff',ShieldCheck],['Settings',Settings]] as const
 async function api(data?:object){
  const r=await fetch('/api/center',data?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'})
  if(!r.headers.get('content-type')?.includes('json'))throw Error('Service unavailable. Retry shortly.')
@@ -94,10 +94,11 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  const [modal,open]=useState(''),[sid,pick]=useState(''),[receipt,show]=useState<Payment>(),[amount,count]=useState(''),[discount,reduce]=useState(0)
  const [toast,say]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[mobile,menu]=useState(false)
  const [issued,credentials]=useState<{id:string,role:string,password:string}[]>([])
+ const [taskId,chooseTask]=useState(''),[onlyMissing,miss]=useState(false)
  const [initial,setInitial]=useState<Portal>('student'),[visitor,visit]=useState(false)
  const local=useRef<Demo|undefined>(undefined),[stamp,refreshTime]=useState(0)
  function close(){open('');warn('');reduce(0);credentials([])}
- function navigate(name:string){go(name);search('');select('All');menu(false);close()}
+ function navigate(name:string){go(name);chooseTask('');miss(false);search('');select('All');menu(false);close()}
  function readLocal(){
   try{
    const next=readDemo()
@@ -129,7 +130,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
     await load()
    }
    group('A');pick('');count('')
-   navigate(role==='admin'?'Staff':role==='teacher'?'Homework':'Attendance')
+   navigate(role==='admin'?'Staff':'Attendance')
   })
  }
  async function resetDemo(){
@@ -179,7 +180,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  const present=roster.filter(p=>arrived(s,p.id)),due=roster.filter(p=>!paid(s,p))
  const d=drawer(s,u.id),percent=roster.length?Math.round(100*present.length/roster.length):0
  const person=s.students.find(p=>p.id===sid),target=person||child
- const visible=roster.filter(p=>(p.id+' '+p.name).toLowerCase().includes(q.toLowerCase())&&(filter==='All'||(filter==='Present'?!!arrived(s,p.id):filter==='Due'?!paid(s,p):!arrived(s,p.id))))
+ const visible=roster.filter(p=>(p.id+' '+p.name).toLowerCase().includes(q.trim().toLowerCase())&&(filter==='All'||(filter==='Present'?!!arrived(s,p.id):filter==='Due'?!paid(s,p):!arrived(s,p.id))))
  async function save(c:Command,message:string){
   c.gid=g.id
   let ids=[]
@@ -206,6 +207,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   }else{
    const r=await api({...c,revision:v!.revision});ids=r.issued||[];await load()
   }
+  if(c.type==='assign'){chooseTask('');miss(false)}
   close();say(message)
   if(ids.length){credentials(ids);open(demo?'Demo access codes':'New credentials')}
  }
@@ -218,21 +220,27 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   else if(arrived(s,p.id)){close();say(p.name+' is already present.')}
   else run(()=>save({type:'check',sid:p.id},p.name+' checked in'))
  }
- const actions=(p:Student)=>!paid(s,p)?<button className="textbtn" onClick={()=>{pick(p.id);open('Collect cash')}}>Collect cash <ChevronRight/></button>:arrived(s,p.id)?<span className="time"><Check/>{clock(arrived(s,p.id)!.at)}</span>:<button className="textbtn" onClick={()=>scan(p.id)}>Check in <ArrowRight/></button>
+ const actions=(p:Student)=>!paid(s,p)?<button className="textbtn feeAction" onClick={()=>{pick(p.id);open('Collect cash')}}>Collect cash <ChevronRight/></button>:arrived(s,p.id)?<span className="time"><Check/>{clock(arrived(s,p.id)!.at)}</span>:<button className="textbtn" onClick={()=>scan(p.id)}><Check/>Check in</button>
  const avatar=(p:Student)=><span className={'avatar a'+(p.name.charCodeAt(0)%5)}>{initials(p.name)}</span>
  const badge=(p:Student)=><span className={'pill '+(paid(s,p)?'green':arrived(s,p.id)?.grace?'amber':'red')}>{paid(s,p)?'Paid':arrived(s,p.id)?.grace?'Grace':'Due'}</span>
  const name=(id:string)=>s.students.find(p=>p.id===id)?.name||id
  const ledger=(rows:Payment[])=><div>{rows.length===0&&<p className="empty">No payments yet.</p>}{rows.map(p=><button className="ledger" key={p.id} onClick={()=>{show(p);open('Receipt')}}><span className="square"><ReceiptText/></span><span className="grow"><b>{name(p.sid)}</b><small>{p.voidOf?'Reversal':p.walk?'Walk-in':'Returning'} · {date(p.at,true)} · {clock(p.at)}</small></span><strong>{money(p.value)}</strong><ChevronRight/></button>)}</div>
  const header=(title:string,desc:string,children?:React.ReactNode)=><div className="between heading"><div><h1>{title}</h1><p>{desc}</p></div><div className="row">{children}</div></div>
- const selector=g&&<div className="selector panel"><label><GraduationCap/><select aria-label="Grade" value={g.grade} onChange={e=>{group(s.groups.find(x=>x.grade===e.target.value)!.id);navigate(page)}}>{[...new Set(s.groups.map(x=>x.grade))].map(x=><option key={x}>{x}</option>)}</select></label><label><Users/><select aria-label="Group" value={g.id} onChange={e=>{group(e.target.value);navigate(page)}}>{s.groups.filter(x=>x.grade===g.grade).map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label><span><Clock3/>{g.time}</span><span className="push">{g.mode} · {money(g.fee)}</span></div>
+ const selector=g&&<div className="classes" role="group" aria-label="Select class">
+  {s.groups.map(x=><button key={x.id} aria-pressed={g.id===x.id} onClick={()=>{group(x.id);navigate(page);pick('')}}>
+    <span>{x.grade} <span className="separator">·</span> {x.name}</span>
+    <small>{x.time.split('/')[1]}</small>
+  </button>)}
+ </div>
  const studentRow=(p:Student)=><button className="person" onClick={()=>{pick(p.id);open('Student details')}}>{avatar(p)}<span><b>{p.name}</b><small>{p.id}</small></span></button>
- const metrics=[
-  {title:'Enrolled',n:roster.length,icon:Users,color:'blue'},
-  {title:'Present',n:present.length,icon:UserCheck,color:'green'},
-  {title:'Not checked in',n:roster.length-present.length,icon:Clock3,color:'violet'},
-  {title:'Payment due',n:due.length,icon:Wallet,color:'amber'}
- ]
- const mainTitle=family?(u.role==='student'?'Student portal':'Parent portal'):page
+ const teaching=u.role==='teacher'||u.role==='admin'
+ const ordered=[...visible].sort((a,b)=>Number(!!arrived(s,a.id))-Number(!!arrived(s,b.id)))
+ const nameOfPage=(value:string)=>value==='Attendance'?'Classroom':value==='Cash register'?'Payments':value
+ const currentTask=tasks.find(t=>t.id===taskId)??tasks.at(-1)
+ const totalMissing=tasks.reduce((sum,t)=>sum+roster.filter(p=>status(s,t,p.id)==='Missing').length,0)
+ const recentNote=s.lessons?.find(x=>x.gid===g?.id)
+ const todayNote=recentNote?.day===day()?recentNote:undefined
+ const mainTitle=family?(u.role==='student'?'Student portal':'Parent portal'):nameOfPage(page)
  const checks=page==='Attendance'
  const now=stamp||Date.now()
  const lastArrival=child&&arrived(s,child.id,now)
@@ -241,21 +249,28 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  return <div className="shell">
  {mobile&&<button className="scrim" aria-label="Close menu" onClick={()=>menu(false)}/>}
  <aside className={mobile?'show':''}>{brand}
- <div className="centername"><Building2/><div><b>{v.center}</b><small>Mathematics</small></div></div>
+ <div className="centername"><div className="centerIcon"><Building2/></div><div><b>{v.center}</b><small>Mathematics</small></div></div>
  <small className="caption">Workspace</small>
- <nav>{family?<button className={page!=='Settings'?'chosen':''} onClick={()=>navigate('Attendance')}><School/>{mainTitle}</button>:nav.slice(0,6).map(([item,Icon])=>(item!=='Staff'||u.role==='admin')&&<button className={page===item?'chosen':''} key={item} onClick={()=>navigate(item)}><Icon/>{item}</button>)}</nav>
+ <nav>{family?<button className={page!=='Settings'?'chosen':''} onClick={()=>navigate('Attendance')}><School/>{mainTitle}</button>:nav.slice(0,6).map(([item,Icon])=>(item!=='Staff'||u.role==='admin')&&<button className={page===item?'chosen':''} onClick={()=>navigate(item)} key={item}><Icon/>{nameOfPage(item)}</button>)}</nav>
  <div className="bottom">
- {demo&&<div className="demo"><b>Demo workspace</b><small>Data stays on this device. Sign out to explore another role.</small></div>}
  <button onClick={()=>navigate('Settings')}><Settings/> Settings</button>
  <div className="profile"><span className="avatar a1">{initials(u.name)}</span><div className="grow"><b>{u.name}</b><small className="capitalize">{u.role} · {u.id}</small></div></div>
  </div></aside>
  <div className="workspace">
- <header><button className="icon mobile" aria-label="Menu" onClick={()=>menu(true)}><PanelLeft/></button><span className="crumb">Workspace <ChevronRight/></span><b>{page==='Settings'?page:mainTitle}</b><span className="push today"><CalendarDays/>{date(now)}</span>{demo?<span className="pilot">Demo</span>:<button className="icon" aria-label="Refresh" onClick={load}><RotateCcw/></button>}<button className="signout" onClick={leave}><LogOut/>Sign out</button></header>
+ <header>
+  <button className="icon mobile" aria-label="Menu" onClick={()=>menu(true)}><PanelLeft/></button>
+  <span className="crumb">{v.center}<ChevronRight/></span><b>{page==='Settings'?page:mainTitle}</b>
+  <span className="push today"><CalendarDays/>{date(now)}</span>
+  {demo?<span className="pilot">Demo</span>:<button className="icon" aria-label="Refresh" onClick={load}><RotateCcw/></button>}
+  <button className="signout" onClick={leave}><LogOut/>Sign out</button>
+ </header>
+ {!family&&<nav className="smallnav" aria-label="Quick links">{nav.slice(0,4).map(([item,Icon])=><button key={item} className={page===item?'chosen':''} onClick={()=>navigate(item)}><Icon/>{nameOfPage(item)}</button>)}</nav>}
  <main className="content">
  {!modal&&errorBox}
  {page==='Settings'?<>{header('Settings',u.name+' · '+u.id)}<section className="panel pad narrow">{demo?<><h2>Reset demo data</h2><p>Restore the original students, payments and shifts on this device.</p><button className="outline" onClick={()=>open('Reset demo')}><RotateCcw/>Reset demo</button></>:<><h2>Change password</h2>{passwordForm}</>}</section></>:
  family?<>
  {child&&g?<>{header(child.name,g.grade+' · '+g.name+' · '+g.time,u.role==='parent'?<select aria-label="Child" value={child.id} onChange={e=>pick(e.target.value)}>{s.students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>:<button className="primary" onClick={()=>open('Scan classroom')}><ScanLine/>Scan classroom</button>)}
+ {recentNote&&<section className="panel pad recap"><div className="between"><h2>Lesson recap</h2><small>{date(recentNote.at,true)}</small></div><p>{recentNote.body}</p></section>}
  <div className="familyhero">
   <section className="panel"><div className="row"><Clock3/>Arrival today</div><h2>{lastArrival?clock(lastArrival.at):'Not checked in'}</h2></section>
   <section className="panel"><div className="row"><Wallet/>{g.mode} fee</div><h2>{feePaid?'Paid':money(g.fee)+' due'}</h2></section>
@@ -276,15 +291,49 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   </section>
  </div></div></>:<p>No student linked.</p>}
  </>:checks||page==='Students'?<>
- {header(checks?'Attendance':'Students',checks?'Check students in and collect fees at the door.':'Browse the roster and open a student record.',<><button className="outline" onClick={()=>open('Add walk-in')}><UserPlus/>Add walk-in</button>{checks&&<button className="primary" onClick={()=>open('Scan pass')}><ScanLine/>Scan pass</button>}</>)}
+ {header(checks?'Class register':'Students',checks?u.name+' · Mathematics':'Select a student to see their pass, fees and latest quiz.',
+  <>
+   <button className="outline" onClick={()=>open('Add walk-in')}><UserPlus/>Add walk-in</button>
+   {checks?<button className="primary" onClick={()=>open('Scan pass')}><ScanLine/>Scan pass</button>:teaching&&<button className="primary" onClick={()=>open('Quiz scores')}><ListChecks/>Quiz scores</button>}
+  </>)}
  {selector}
- <div className="metrics">{metrics.map(({title,n,icon:Icon,color},i)=><button key={title} className="panel metric" onClick={()=>select(['All','Present','Waiting','Due'][i])}><span className={'square '+color}><Icon/></span><span><small>{title}</small><strong>{n}</strong></span></button>)}</div>
- <div className={checks?'split':''}><section className="panel roster"><div className="between pad"><h2>Student roster</h2><label className="search"><Search/><input aria-label="Find student" value={q} onChange={e=>search(e.target.value)} placeholder="Search name or ID"/></label></div>
- <div className="tabs">{['All','Present','Waiting','Due'].map(x=><button className={filter===x?'active':''} key={x} onClick={()=>select(x)}>{x}{x==='All'&&<span>{roster.length}</span>}</button>)}</div>
- <div className="scroll"><table><thead><tr><th>Student</th><th>Payment</th><th>{checks?'Check-in':'Quiz'}</th></tr></thead><tbody>{visible.map(p=><tr key={p.id}><td>{studentRow(p)}</td><td>{badge(p)}</td><td>{checks?actions(p):(p.quiz??'—')+' / 100'}</td></tr>)}</tbody></table></div>
- {!visible.length&&<p className="empty">No matching students.</p>}</section>
- {checks&&<div className="stack"><section className="panel pad"><div className="between"><h2>Session progress</h2><span className="live">Today</span></div><div className="chart"><div className="ring" style={{background:'conic-gradient(#007c73 '+percent+'%, #dfedeb 0)'}}><div><strong>{percent}%</strong><small>Present</small></div></div><div className="legend"><span><i/>{present.length} present</span><span><i/>{roster.length-present.length} waiting</span></div></div><button className="outline full" onClick={()=>open('Classroom QR')}><QrCode/>Classroom QR</button></section>
- <section className="panel pad"><div className="between"><h2>My drawer</h2><Wallet/></div><div className="big">{money(d.expected)}</div><small>All groups · {d.rows.length} entries today</small><div className="line"><span>Returning</span><b>{money(d.returning)}</b></div><div className="line"><span>Walk-ins</span><b>{money(d.walk)}</b></div><button className="textbtn" onClick={()=>navigate('Cash register')}>View cash register <ArrowRight/></button></section></div>}</div>
+ <div className={checks?'classGrid':''}>
+ <section className="panel roster">
+  <div className="between pad">
+   <div><h2>Student roster</h2><small>{g.grade} · {g.name} · {roster.length} students</small></div>
+   <label className="search"><Search/><input aria-label="Find student" value={q} onChange={e=>search(e.target.value)} placeholder="Find by name or ID"/></label>
+  </div>
+  {checks&&<div className="rollbar">
+   <div className="between"><b>{present.length} of {roster.length} present</b><span>{percent}%</span></div>
+   <progress value={present.length} max={roster.length||1} aria-label="Attendance"/>
+  </div>}
+  <div className="tabs">{[['All',roster.length],['Waiting',roster.length-present.length],['Present',present.length],['Due',due.length]].map(([x,n])=><button aria-pressed={filter===x} className={filter===x?'active':''} key={x} onClick={()=>select(String(x))}>{x}<span>{n}</span></button>)}</div>
+  <div className="scroll"><table><thead><tr><th>Student</th><th>Fee</th><th>{checks?'Attendance':'Latest quiz'}</th></tr></thead><tbody>
+   {(checks?ordered:visible).map(p=><tr key={p.id}>
+    <td>{studentRow(p)}</td>
+    <td>{badge(p)}</td>
+    <td>{checks?arrived(s,p.id)?<span className="time"><Check/>{clock(arrived(s,p.id)!.at)}</span>:actions(p):(p.quiz??'—')+' / 100'}</td>
+   </tr>)}
+  </tbody></table></div>
+  {!visible.length&&<div className="empty"><p>{!q&&filter==='Waiting'?'Everyone is checked in.':'No matching students.'}</p><button className="textbtn" onClick={()=>{search('');select('All')}}>Show all</button></div>}
+ </section>
+ {checks&&<div className="stack tools">
+  <section className="panel pad">
+   <div className="between"><h2>Class tools</h2><button className="icon" title="Show classroom QR" aria-label="Classroom QR" onClick={()=>open('Classroom QR')}><QrCode/></button></div>
+   <small>{g.time}</small>
+   {teaching&&<button className="tool" onClick={()=>open('Quiz scores')}><ListChecks/>Enter quiz scores<ChevronRight/></button>}
+   <button className="tool" onClick={()=>open('New assignment')}><BookMarked/>Assign homework<ChevronRight/></button>
+   <button className="tool" onClick={()=>{navigate('Homework');miss(totalMissing>0);chooseTask([...tasks].reverse().find(t=>roster.some(p=>status(s,t,p.id)==='Missing'))?.id||'')}}><BookOpen/>Missing work<span>{totalMissing}</span><ChevronRight/></button>
+   {teaching&&<button className="tool" onClick={()=>open('Lesson recap')}><NotebookPen/>{todayNote?'Edit lesson recap':'Write lesson recap'}<ChevronRight/></button>}
+  </section>
+  {teaching&&<section className="panel pad recap">
+    <div className="between"><h2>Lesson recap</h2><FileText/></div>
+    {recentNote?<><small>{date(recentNote.at,true)} · {g.name}</small><p>{recentNote.body}</p></>:<p>Share what you covered and what to practice with students and parents in {g.name}.</p>}
+    <button className="textbtn" onClick={()=>open('Lesson recap')}>{todayNote?'Edit recap':'Add today’s recap'} <ArrowRight/></button>
+  </section>}
+  {!teaching&&<section className="panel pad"><h2>My drawer</h2><div className="big">{money(d.expected)}</div><small>All groups · {d.rows.length} entries today</small><div className="line"><span>Returning</span><b>{money(d.returning)}</b></div><div className="line"><span>Walk-ins</span><b>{money(d.walk)}</b></div><button className="textbtn" onClick={()=>navigate('Close shift')}>Close shift <ArrowRight/></button></section>}
+ </div>}
+ </div>
  </>:
  page==='Cash register'?<>
  {header('Cash register','Select a receipt to view or reverse it.',<button className="primary" onClick={()=>navigate('Close shift')}><DoorOpen/>Close shift</button>)}
@@ -299,14 +348,53 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  <section className="panel pad"><h2>My receipts today</h2>{ledger(d.rows)}</section></div></>:
  page==='Staff'?<>{header('Center staff','Manage teacher and assistant accounts.',<button className="primary" onClick={()=>open('Add staff')}><Plus/>Add staff</button>)}<section className="panel pad"><h2>{s.students.length} students · {s.groups.length} groups · {money(total(s.payments))} collected</h2>{v.staff.map(x=><div key={x.id} className="line"><b>{x.name}</b><span className="capitalize">{x.role} · {x.id}</span></div>)}</section></>:
  <>{header('Homework','Review deadlines and submissions by group.',<><button className="outline" onClick={()=>run(()=>workbook(s,roster,tasks))}><Download/>Excel</button><button className="primary" onClick={()=>open('New assignment')}><Plus/>Assignment</button></>)}
- {selector}<section className="panel scroll"><table><thead><tr><th>Student</th>{tasks.map(t=><th key={t.id}>{t.name}<small>{date(t.deadline,true)} · {clock(t.deadline)}</small></th>)}</tr></thead><tbody>{roster.map(p=><tr key={p.id}><td>{studentRow(p)}{tasks.filter(t=>status(s,t,p.id)==='Missing').length>=3&&<small className="danger">3+ missed</small>}</td>{tasks.map(t=>{const st=status(s,t,p.id),doc=s.work.find(w=>w.sid===p.id&&w.task===t.id)?.doc
- const tag=<span className={'pill '+tones[st]}>{st}</span>
- return <td key={t.id}>{doc?(demo?<button aria-label={'Download '+p.name+' '+t.name} onClick={()=>run(()=>downloadDoc(doc))}>{tag}<Download/></button>:<a href={'/api/center?doc='+doc}>{tag} ↓</a>):tag}</td>})}</tr>)}</tbody></table></section>
+ {selector}
+ <section className="panel hw">
+  {currentTask?<><div className="between pad">
+   <div>
+    <label>Assignment
+     <select aria-label="Assignment" value={currentTask.id} onChange={e=>{chooseTask(e.target.value);miss(false)}}>
+      {tasks.slice().reverse().map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+     </select>
+    </label>
+    <small>Due {date(currentTask.deadline,true)} · {clock(currentTask.deadline)} Cairo</small>
+   </div>
+   <button className={onlyMissing?'primary':'outline'} aria-pressed={onlyMissing} onClick={()=>miss(!onlyMissing)}>{onlyMissing?'Show all':'Missing only'}</button>
+  </div>
+  <div className="scroll"><table><thead><tr><th>Student</th><th>Status</th><th>File</th></tr></thead><tbody>
+   {roster.filter(p=>!onlyMissing||status(s,currentTask,p.id)==='Missing').map(p=>{
+    const st=status(s,currentTask,p.id)
+    const doc=s.work.find(w=>w.sid===p.id&&w.task===currentTask.id)?.doc
+    return <tr key={p.id}><td>{studentRow(p)}{tasks.filter(t=>status(s,t,p.id)==='Missing').length>=3&&<small className="danger">3+ missed</small>}</td><td><span className={'pill '+tones[st]}>{st}</span></td>
+     <td>{doc?demo?<button className="textbtn" aria-label={'Download '+p.name+' '+currentTask.name} onClick={()=>run(()=>downloadDoc(doc))}><Download/>File</button>:download(doc):'—'}</td></tr>
+   })}
+  </tbody></table></div>
+  {onlyMissing&&!roster.some(p=>status(s,currentTask,p.id)==='Missing')&&<p className="empty">No missing work for this assignment.</p>}
+  </>:<p className="empty">No assignments yet. Add the first one for {g.name}.</p>}
+ </section>
  <button className="outline" onClick={()=>open('Parent reminders')}>Review missing work</button></>}
  </main><Credit/></div>
  {toast&&<div className="toast" role="status"><CheckCircle2/>{toast}</div>}
  {modal&&<Modal title={modal} onClose={close}>
  {errorBox}
+ {modal==='Quiz scores'&&<form onSubmit={form(async data=>{
+  const scores=roster.flatMap(p=>{
+   const value=data.get(p.id)
+   return value===null||value===''||Number(value)===p.quiz?[]:[{id:p.id,value:Number(value)}]
+  })
+  if(!scores.length)throw Error('Change at least one score to save.')
+  await save({type:'scores',scores},'Quiz scores saved')
+ })}>
+ <p>{g.grade} · {g.name} · Scores out of 100. Blank fields keep existing scores.</p>
+ <div className="scorelist">{roster.map(p=><label key={p.id}><span>{p.name}</span><input name={p.id} aria-label={'Score for '+p.name} type="number" inputMode="numeric" defaultValue={p.quiz} min={0} max={100} placeholder="—"/></label>)}</div>
+ <button className="primary" disabled={busy}>Save scores</button></form>}
+ {modal==='Lesson recap'&&<form onSubmit={form(async data=>save({type:'lesson',body:String(data.get('body')),day:String(data.get('day'))},'Recap shared with '+g.name))}>
+  <p>{g.grade} · {g.name} · {date(now,true)}</p>
+  <input type="hidden" name="day" defaultValue={day()}/>
+  <label>What should students review?<textarea name="body" rows={5} maxLength={600} required defaultValue={todayNote?.body} placeholder="Today we solved quadratic equations. Practice questions 1–5 on page 24."/></label>
+  <small>Visible to this group’s students and linked parents{demo?' in this browser':''}.</small>
+  <button className="primary" disabled={busy}>{todayNote?'Update recap':'Publish recap'}</button>
+ </form>}
  {modal==='Reset demo'&&<><p>Replace this browser's demo changes with the original data?</p><button className="primary" disabled={busy} onClick={()=>run(resetDemo)}>Restore demo</button></>}
  {modal==='Classroom QR'&&<Classroom demo={demo} gid={g.id}/>}
  {(modal==='Scan pass'||modal==='Scan classroom')&&<><Camera onRead={scan}/><form onSubmit={e=>{e.preventDefault();scan(String(new FormData(e.currentTarget).get('id')))}}><Field label={family?'Classroom code':'Student ID or QR code'} name="id"/>{demo&&!family&&<small>Try STU-1003 for payment or STU-1009 for check-in.</small>}<button className="primary" disabled={busy}>Check in</button></form></>}
