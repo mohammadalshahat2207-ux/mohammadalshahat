@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import {GraduationCap,Users,ClipboardCheck,Presentation,ShieldCheck,UserRound,ArrowRight,KeyRound,Clock3,CalendarDays,LogOut,BookOpen,Eye,EyeOff,ChevronRight,ArrowLeft} from 'lucide-react'
+import {GraduationCap,Users,ClipboardCheck,Presentation,ShieldCheck,UserRound,ArrowRight,KeyRound,Clock3,CalendarDays,LogOut,BookOpen,Eye,EyeOff,ChevronRight} from 'lucide-react'
 import type {Role,Group} from '../lib/core'
 import {money} from '../lib/core'
 
@@ -14,15 +14,15 @@ export function Credit(){
  return <footer className="credit"><span>© {new Date().getFullYear()} Rollcall. All rights reserved.</span><span>Created by <strong>ENG ALSHAHAT</strong></span></footer>
 }
 export const roles=[
- {key:'student',name:'Student',icon:GraduationCap,code:'STU-1001',desc:'View your QR pass, submit homework and check your grades.'},
- {key:'parent',name:'Parent',icon:Users,code:'PAR-1001',desc:'Check attendance, homework and payments for your children.'},
- {key:'assistant',name:'Assistant',icon:ClipboardCheck,code:'AST-1001',desc:'Check students in, collect fees and reconcile your drawer.'},
- {key:'teacher',name:'Teacher',icon:Presentation,code:'TCH-1001',desc:'Assign homework, review submissions and record quiz scores.'},
- {key:'admin',name:'Admin',icon:ShieldCheck,code:'ADM-1001',desc:'Review center activity and create staff accounts.'},
- {key:'user',name:'User',icon:UserRound,code:'USR-1001',desc:'Visit the center as a guest to explore schedules and fees.'}
+ {key:'student',name:'Student',icon:GraduationCap,code:'STU-1001'},
+ {key:'parent',name:'Parent',icon:Users,code:'PAR-1001'},
+ {key:'assistant',name:'Assistant',icon:ClipboardCheck,code:'AST-1001'},
+ {key:'teacher',name:'Teacher',icon:Presentation,code:'TCH-1001'},
+ {key:'admin',name:'Admin',icon:ShieldCheck,code:'ADM-1001'},
+ {key:'user',name:'User',icon:UserRound,code:'USR-1001'}
 ] as const
 export type Portal=Role|'user'
-type EntryProps={demo:boolean,initial:Portal,busy:boolean,error:string,notice:string,rotate:boolean,passwordForm:React.ReactNode,clear:()=>void,login:(role:Portal,id:string,password:string)=>void}
+type EntryProps={demo:boolean,busy:boolean,error:string,notice:string,rotate:boolean,passwordForm:React.ReactNode,clear:()=>void,login:(role:Portal,id:string,password:string)=>void}
 
 function Surface(){
  // Project a sine surface onto the graph paper, drawing strips back to front.

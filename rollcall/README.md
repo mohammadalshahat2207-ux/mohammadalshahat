@@ -6,7 +6,14 @@ An Egyptian tutoring center can check students in, collect monthly or per-sessio
 
 ## Explore the six portals
 
-Open the demo and choose a role. Type its code, or select **Use code**, then sign in. Use **Sign out** to return to the role picker. Each role opens a different view of the same local center.
+Choose **Open teacher workspace** to start as Mr. Mohamad Ahmad at Demo. The class register shows students still waiting first. Choose a class once and keep it as you move between attendance, homework, students and payments. Enter a code on the start page to open any account, or use one of the role shortcuts.
+
+### Run a sample class
+
+1. Select **Grade 10 · Group A** and check a student in. For an outstanding fee, record cash or allow one visit on credit.
+2. Choose **Enter quiz scores**. Press Enter to move between students, then save once. Blank fields preserve previous scores.
+3. Choose **Assign homework**. The deadline defaults to 8 PM tomorrow in your device time zone and can be changed. Open **Missing work** to see students with outstanding assignments.
+4. Choose **Write lesson recap** and publish a short note. Sign out and open the student or parent account in the same browser to check the note and updated scores.
 
 | Role | Example | What to try |
 | --- | --- | --- |
@@ -17,7 +24,7 @@ Open the demo and choose a role. Type its code, or select **Use code**, then sig
 | Admin | ADM-1001 | Check totals and create a teacher or assistant with a working demo code. |
 | User | USR-1001 | Browse the visitor timetable and compare fees without student records. |
 
-Try submitting a sample PDF as STU-1001. Sign out, choose Teacher, then open the linked status in the homework grid. As Assistant, choose Grade 10 and Group A. Use **Scan pass** and enter **STU-1003** to collect a fee or grant one visit on credit. Try adding a fictional walk-in, then sign in with the new student or parent code. For a clean slate, choose **Settings → Reset demo** from a signed-in staff, student or parent account.
+Try submitting a sample PDF as STU-1001. Sign out, open the teacher workspace and download the file under **Homework**. As Assistant, choose Grade 10 and Group A. Use **Scan pass** and enter **STU-1003** to collect a fee or grant one visit on credit. Try adding a fictional walk-in, then sign in with the new student or parent code. For a clean slate, choose **Settings → Reset demo** from a signed-in staff, student or parent account.
 
 Demo codes simulate access for testing. Every visitor on this browser profile can use the examples. Use fictional data only. Changes stay in local storage and uploaded files use IndexedDB. Other devices have independent data. The camera needs permission and a supported browser. You can enter an ID or classroom code manually. In the full application, the server checks the ID, password, permissions and linked students. Visitor browsing is demo-only.
 

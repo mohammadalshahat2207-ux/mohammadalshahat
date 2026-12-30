@@ -6,6 +6,12 @@ import QRCode from 'qrcode'
 import {Entry,Visitor,Credit,brand,type Portal} from './entry'
 import {fresh,readDemo,storageKey,persist,linkWalkIn,addStaff,saveDoc,downloadDoc,clearDocs,demoView,type Demo} from '../lib/demo'
 const date=(at:number,short=false)=>new Date(at).toLocaleDateString('en-GB',{timeZone:zone,day:'numeric',month:'short',...(short?{}:{weekday:'long',year:'numeric'})})
+function tomorrowEvening(){
+ const d=new Date()
+ d.setDate(d.getDate()+1)
+ d.setHours(20,0,0,0)
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
 function initials(name:string){return name.split(' ').slice(0,2).map(v=>v[0]).join('').toUpperCase()}
 const nav=[['Attendance',ClipboardCheck],['Homework',BookOpen],['Students',Users],['Cash register',Wallet],['Close shift',DoorOpen],['Staff',ShieldCheck],['Settings',Settings]] as const
 async function api(data?:object){
@@ -95,7 +101,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  const [toast,say]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[mobile,menu]=useState(false)
  const [issued,credentials]=useState<{id:string,role:string,password:string}[]>([])
  const [taskId,chooseTask]=useState(''),[onlyMissing,miss]=useState(false)
- const [initial,setInitial]=useState<Portal>('student'),[visitor,visit]=useState(false)
+ const [visitor,visit]=useState(false)
  const local=useRef<Demo|undefined>(undefined),[stamp,refreshTime]=useState(0)
  function close(){open('');warn('');reduce(0);credentials([])}
  function navigate(name:string){go(name);chooseTask('');miss(false);search('');select('All');menu(false);close()}
@@ -109,7 +115,6 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  function leave(){
   run(async()=>{
    if(!demo)await api({type:'logout'})
-   setInitial(visitor?'user':v?.user.role||'student')
    setV(undefined);visit(false);navigate('Attendance');pick('');count('');show(undefined);say('')
   })
  }
@@ -137,7 +142,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   const d=fresh()
   d.rev=(local.current?.rev||0)+1
   await clearDocs().catch(()=>{})
-  persist(d);local.current=d;visit(false);setV(undefined);setInitial('student')
+  persist(d);local.current=d;visit(false);setV(undefined)
   navigate('Attendance');pick('');count('');say('Demo restored. Sign in with a sample code.')
  }
  async function load(){
@@ -172,7 +177,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  const passwordForm=<form onSubmit={form(async d=>{await api({type:'password',password:d.get('password'),next:d.get('next')});setV(undefined);setRotate(false);navigate('Attendance');say('Password changed. Sign in again.')})}><Field name="password" label="Current password" type="password"/><Field name="next" label="New password (12–72 bytes)" type="password"/><button disabled={busy} className="primary">Save password</button></form>
  if(!ready)return <main className="loading">{brand}</main>
  if(demo&&visitor)return <Visitor groups={local.current!.groups} leave={leave}/>
- if(!v)return <Entry demo={demo} initial={initial} busy={busy} rotate={rotate} passwordForm={passwordForm} login={login} clear={()=>{warn('');say('')}} error={error} notice={toast}/>
+ if(!v)return <Entry demo={demo} busy={busy} rotate={rotate} passwordForm={passwordForm} login={login} clear={()=>{warn('');say('')}} error={error} notice={toast}/>
  const {user:u,state:s}=v, family=['student','parent'].includes(u.role)
  const child=s.students.find(p=>p.id===sid)||s.students[0]
  const g=s.groups.find(x=>x.id===(family?child?.gid:gid))||s.groups[0]
@@ -237,7 +242,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  const ordered=[...visible].sort((a,b)=>Number(!!arrived(s,a.id))-Number(!!arrived(s,b.id)))
  const nameOfPage=(value:string)=>value==='Attendance'?'Classroom':value==='Cash register'?'Payments':value
  const currentTask=tasks.find(t=>t.id===taskId)??tasks.at(-1)
- const totalMissing=tasks.reduce((sum,t)=>sum+roster.filter(p=>status(s,t,p.id)==='Missing').length,0)
+ const behind=roster.map(student=>({student,missing:tasks.filter(t=>status(s,t,student.id)==='Missing')})).filter(row=>row.missing.length>0).sort((a,b)=>b.missing.length-a.missing.length)
  const recentNote=s.lessons?.find(x=>x.gid===g?.id)
  const todayNote=recentNote?.day===day()?recentNote:undefined
  const mainTitle=family?(u.role==='student'?'Student portal':'Parent portal'):nameOfPage(page)
@@ -319,17 +324,17 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  </section>
  {checks&&<div className="stack tools">
   <section className="panel pad">
-   <div className="between"><h2>Class tools</h2><button className="icon" title="Show classroom QR" aria-label="Classroom QR" onClick={()=>open('Classroom QR')}><QrCode/></button></div>
+   <div className="between"><h2>Class tools</h2><button className="icon" title="Show classroom QR" aria-label="Classroom QR" onClick={()=>open('Classroom QR')}><QrCode/>Class QR</button></div>
    <small>{g.time}</small>
    {teaching&&<button className="tool" onClick={()=>open('Quiz scores')}><ListChecks/>Enter quiz scores<ChevronRight/></button>}
    <button className="tool" onClick={()=>open('New assignment')}><BookMarked/>Assign homework<ChevronRight/></button>
-   <button className="tool" onClick={()=>{navigate('Homework');miss(totalMissing>0);chooseTask([...tasks].reverse().find(t=>roster.some(p=>status(s,t,p.id)==='Missing'))?.id||'')}}><BookOpen/>Missing work<span>{totalMissing}</span><ChevronRight/></button>
+   <button className="tool" onClick={()=>open('Missing work')}><BookOpen/>Missing work<span>{behind.length}</span><ChevronRight/></button>
    {teaching&&<button className="tool" onClick={()=>open('Lesson recap')}><NotebookPen/>{todayNote?'Edit lesson recap':'Write lesson recap'}<ChevronRight/></button>}
   </section>
   {teaching&&<section className="panel pad recap">
     <div className="between"><h2>Lesson recap</h2><FileText/></div>
     {recentNote?<><small>{date(recentNote.at,true)} · {g.name}</small><p>{recentNote.body}</p></>:<p>Share what you covered and what to practice with students and parents in {g.name}.</p>}
-    <button className="textbtn" onClick={()=>open('Lesson recap')}>{todayNote?'Edit recap':'Add today’s recap'} <ArrowRight/></button>
+   
   </section>}
   {!teaching&&<section className="panel pad"><h2>My drawer</h2><div className="big">{money(d.expected)}</div><small>All groups · {d.rows.length} entries today</small><div className="line"><span>Returning</span><b>{money(d.returning)}</b></div><div className="line"><span>Walk-ins</span><b>{money(d.walk)}</b></div><button className="textbtn" onClick={()=>navigate('Close shift')}>Close shift <ArrowRight/></button></section>}
  </div>}
@@ -372,7 +377,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   {onlyMissing&&!roster.some(p=>status(s,currentTask,p.id)==='Missing')&&<p className="empty">No missing work for this assignment.</p>}
   </>:<p className="empty">No assignments yet. Add the first one for {g.name}.</p>}
  </section>
- <button className="outline" onClick={()=>open('Parent reminders')}>Review missing work</button></>}
+ <button className="outline" onClick={()=>open('Missing work')}>Review missing work</button></>}
  </main><Credit/></div>
  {toast&&<div className="toast" role="status"><CheckCircle2/>{toast}</div>}
  {modal&&<Modal title={modal} onClose={close}>
@@ -386,7 +391,13 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   await save({type:'scores',scores},'Quiz scores saved')
  })}>
  <p>{g.grade} · {g.name} · Scores out of 100. Blank fields keep existing scores.</p>
- <div className="scorelist">{roster.map(p=><label key={p.id}><span>{p.name}</span><input name={p.id} aria-label={'Score for '+p.name} type="number" inputMode="numeric" defaultValue={p.quiz} min={0} max={100} placeholder="—"/></label>)}</div>
+ <div className="scorelist" onKeyDown={e=>{
+   if(e.key!=='Enter')return
+   e.preventDefault()
+   const fields=Array.from(e.currentTarget.querySelectorAll('input'))
+   const next=fields[fields.indexOf(e.target as HTMLInputElement)+1]
+   if(next){next.focus();next.select()}else e.currentTarget.parentElement?.querySelector('button')?.focus()
+  }}>{roster.map(p=><label key={p.id}><span>{p.name}</span><input name={p.id} onFocus={e=>e.currentTarget.select()} aria-label={'Score for '+p.name} type="number" inputMode="numeric" defaultValue={p.quiz} min={0} max={100} placeholder="—"/></label>)}</div>
  <button className="primary" disabled={busy}>Save scores</button></form>}
  {modal==='Lesson recap'&&<form onSubmit={form(async data=>save({type:'lesson',body:String(data.get('body')),day:String(data.get('day'))},'Recap shared with '+g.name))}>
   <p>{g.grade} · {g.name} · {date(now,true)}</p>
@@ -405,8 +416,17 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  <label>Discount (EGP)<input type="number" min={0} max={g.fee-1} value={discount||''} placeholder="0" onChange={e=>reduce(+e.target.value)}/></label>
  <button className="primary" disabled={busy||!!d.closed}><Banknote/>{d.closed?'Drawer closed':'Collect '+money(g.fee-discount)+' & check in'}</button>
  {modal==='Collect cash'&&!arrived(s,sid)&&<button className="outline" type="button" disabled={busy} onClick={()=>run(()=>save({type:'allow',sid},'Grace used · Present'))}>Allow once · Pay next time</button>}</form>}
- {modal==='New assignment'&&<form onSubmit={form(async f=>save({type:'assign',name:String(f.get('name')),deadline:new Date(String(f.get('deadline'))).getTime(),grace:Number(f.get('grace'))},'Assignment added'))}><Field name="name" label="Title"/><Field type="datetime-local" name="deadline" label="Deadline (your device time)"/><Field name="grace" label="Grace period in minutes" type="number" defaultValue={0} min={0} max={1440}/><button className="primary" disabled={busy}>Assign to {g.name}</button></form>}
- {modal==='Parent reminders'&&<><p>{demo?'Students with missing work appear below. Demo reminders are not sent.':'Review each message before sending.'}</p>{!roster.some(p=>tasks.some(t=>status(s,t,p.id)==='Missing'))&&<p>No missing work in this group.</p>}{roster.filter(p=>tasks.some(t=>status(s,t,p.id)==='Missing')).map(p=><div key={p.id} className="line">{p.name}{!demo&&p.parent?<a className="textbtn" target="_blank" rel="noreferrer" href={'https://wa.me/'+p.parent.slice(1)+'?text='+encodeURIComponent('Please check the parent portal for missing homework for '+p.name+'.')}>WhatsApp <ArrowUpRight/></a>:<small>Demo only</small>}</div>)}</>}
+ {modal==='New assignment'&&<form onSubmit={form(async f=>save({type:'assign',name:String(f.get('name')),deadline:new Date(String(f.get('deadline'))).getTime(),grace:Number(f.get('grace'))},'Assignment added'))}><Field name="name" label="Title"/><Field type="datetime-local" name="deadline" label="Deadline (your device time)" defaultValue={tomorrowEvening()}/><Field name="grace" label="Grace period in minutes" type="number" defaultValue={0} min={0} max={1440}/><button className="primary" disabled={busy}>Assign to {g.name}</button></form>}
+ {modal==='Missing work'&&<>
+  <p>{g.grade} · {g.name} · {behind.length} students</p>
+  {behind.length===0&&<p>No missing assignments in this group.</p>}
+  {behind.map(({student:p,missing})=><section className="line" key={p.id}>
+   <div className="grow"><b>{p.name}</b>
+    {missing.map(t=><button key={t.id} className="textbtn missingLink" onClick={()=>{navigate('Homework');chooseTask(t.id);miss(true)}}>{t.name}<ChevronRight/></button>)}
+   </div>
+   {!demo&&p.parent&&<a className="textbtn" target="_blank" rel="noreferrer" href={'https://wa.me/'+p.parent.slice(1)+'?text='+encodeURIComponent('Please check the parent portal for missing homework for '+p.name+'.')}>WhatsApp <ArrowUpRight/></a>}
+  </section>)}
+ </>}
  {modal==='Add staff'&&<form onSubmit={form(async f=>save({type:'staff',name:String(f.get('name')),role:f.get('role') as 'teacher'|'assistant'},'Staff added'))}><Field label="Full name" name="name"/><label>Role<select aria-label="Staff role" name="role"><option value="assistant">Assistant</option><option value="teacher">Teacher</option></select></label><button disabled={busy} className="primary">Create account</button></form>}
  {(modal==='New credentials'||modal==='Demo access codes')&&<><p>{demo?'These codes work on this device. Sign out and choose the matching role to try each account.':'Shown once. Share each password privately. A change is required on first sign-in.'}</p>{issued.map(x=><div key={x.id}><b>{x.role} · {x.id}</b>{!demo&&<p><code>{x.password}</code></p>}</div>)}</>}
  {modal==='Confirm shift close'&&<><p>Counted {money(+amount)}. Difference {money(+amount-d.expected)}. This locks your cash entries for today.</p><button className="primary" disabled={busy} onClick={()=>run(()=>save({type:'close',day:day(),value:+amount},'Shift closed'))}>Confirm close</button></>}

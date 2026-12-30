@@ -145,7 +145,7 @@ tr:hover td{background:#fbfcff}
 .roster .textbtn{padding:6px 10px;background:#edf3ff;border-radius:7px;font-size:12px}
 .roster .feeAction{color:#69461a;background:#fff4e1}
 .tools .pad{padding:19px 20px}
-.tools .icon{color:var(--blue);background:#eaf0ff}
+.tools .icon{font-size:12px;gap:6px;padding-inline:8px;color:var(--blue);background:#eaf0ff}
 .tool{font-size:13px;border-top:1px solid #e9edf4;padding:14px 0;width:100%;justify-content:flex-start;text-align:left;font-weight:550;color:#2d3d5a}
 .tool:first-of-type{margin-top:15px}
 .tool:last-child{padding-bottom:4px}
@@ -247,7 +247,6 @@ video{width:100%;max-height:255px;background:var(--ink);border-radius:11px}
  .tools>.panel:first-child{display:grid;grid-template-columns:1fr 1fr;position:relative;gap:6px;padding:8px}
  .tools>.panel:first-child .between{display:flex;position:static;grid-column:1/-1;grid-row:3}
  .tools>.panel:first-child .between .icon{width:100%;font-size:12px;min-height:32px;gap:5px}
- .tools>.panel:first-child .between .icon:after{content:'Classroom QR'}
  .tools>.panel:first-child .between .icon svg{width:15px}
  .tool{font-size:12px;gap:5px}.tool span{display:none}
  .roster .pad,.hw .pad{padding:14px}.search,.search input{width:100%}.search input{font-size:16px}
@@ -269,3 +268,5 @@ video{width:100%;max-height:255px;background:var(--ink);border-radius:11px}
 }
 @media print{.shell>aside,.shell>.workspace,.toast,dialog button,dialog form{display:none!important}dialog{position:static;box-shadow:none;max-height:none}dialog::backdrop{background:white}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.missingLink{white-space:normal;text-align:left;overflow-wrap:anywhere;justify-content:flex-start}
