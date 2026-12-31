@@ -35,7 +35,7 @@ jobs:
       - name: Build the browser-only Rollcall pilot
         run: |
           mkdir -p "$RUNNER_TEMP/site/rollcall"
-          git archive HEAD -- . ':!rollcall' ':!.github' | tar -x -C "$RUNNER_TEMP/site"
+          git archive HEAD -- . ':!rollcall' ':!dokkandesk' ':!.github' | tar -x -C "$RUNNER_TEMP/site"
           # Fail before publishing if an entry point or local asset is missing.
           for file in index.html thankyou.html image.png favicon.svg style.css script.js lab.js; do
             test -s "$RUNNER_TEMP/site/$file"
@@ -48,6 +48,15 @@ jobs:
           test -s dist/index.html
           cp dist/index.html "$RUNNER_TEMP/site/rollcall/index.html"
 
+      - name: Export DokkanDesk
+        working-directory: dokkandesk
+        env:
+          NEXT_PUBLIC_BASE: /mohammadalshahat/dokkandesk
+        run: |
+          npm ci
+          npm run build
+          cp -R out "$RUNNER_TEMP/site/dokkandesk"
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
@@ -59,4 +68,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
 

@@ -72,6 +72,13 @@ const projects = [
     2,
   ],
   [
+    "DokkanDesk / دكان ديسك",
+    "Orders, inventory and cash on delivery for Egyptian retailers.",
+    "Bilingual offline desk with stock reservations, QR shipping labels, WhatsApp drafts and courier settlement reports. Created by ENG ALSHAHAT.",
+    "Web Next.js TypeScript IndexedDB",
+    "./dokkandesk/",
+  ],
+  [
     "حنفي / 7hanafy Mini-Sumo",
     "Black and red tracked competition robot.",
     "HC-05 Bluetooth → ATmega328P → L298N dual drive → tracks. Powered by 18650 cells.",
@@ -113,11 +120,11 @@ function openProject(i) {
     "</p><p>" +
     tags +
     '</p><button class="red">Open ' +
-    (sim != null ? "sandbox" : i === 3 ? "case study" : "live site") +
+    (sim != null ? "sandbox" : i === 4 ? "case study" : "live site") +
     " ↗</button><button>Copy URL</button><output></output>";
   const [go, share] = all("#panel button");
   // Keep unavailable external sites as historical references only.
-  if (i === 0 || i === 3) {
+  if (i === 0 || i === 4) {
     go.remove();
     share.textContent = "Copy case study URL";
     if (i === 0) {
@@ -147,17 +154,17 @@ function render(filter = 0) {
     if (
       typeof filter === "string"
         ? !tags.split(" ").includes(filter)
-        : filter && filter !== (i < 3 ? 1 : 2)
+        : filter && filter !== (i < 4 ? 1 : 2)
     )
       return;
     const card = document.createElement("article");
-    if (i === 3) card.id = "sumo";
+    if (i === 4) card.id = "sumo";
     card.innerHTML =
       "<small>0" +
       (i + 1) +
       " / " +
       (i
-        ? i < 3
+        ? i < 4
           ? "SYSTEMS"
           : "ROBOTICS"
         : '<span class="dot">APPROVED OCT 2026</span>') +
@@ -396,3 +403,4 @@ if (!quiet)
     }
     requestAnimationFrame(count);
   });
+
