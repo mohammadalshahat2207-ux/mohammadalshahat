@@ -6,7 +6,8 @@
     "build": "next build --webpack",
     "dev": "next dev",
     "lint": "eslint app",
-    "postbuild": "node offline.mjs"
+    "postbuild": "node offline.mjs",
+    "start": "node server.mjs"
   },
   "keywords": [],
   "author": "ENG ALSHAHAT",

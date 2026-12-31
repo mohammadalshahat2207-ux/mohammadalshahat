@@ -6,7 +6,8 @@ const server = createServer(async (req, res) => {
   try {
     const path = resolve(
       "out",
-      "." + (req.url === "/" ? "/index.html" : req.url.split("?")[0]),
+      "." +
+        (req.url.split("?")[0] === "/" ? "/index.html" : req.url.split("?")[0]),
     );
     if (!path.startsWith(resolve("out") + sep)) throw Error();
     const data = await readFile(path);
@@ -44,7 +45,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   const click = (s) => p.getByText(s, { exact: true }).first().click(),
     wait = (ms) => p.waitForTimeout(quick ? 80 : ms);
-  await p.goto("http://127.0.0.1:" + server.address().port + "/");
+  await p.goto("http://127.0.0.1:" + server.address().port + "/?desk");
   await p.waitForSelector("h1");
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   if (quick) await p.screenshot({ path: "../screen.png" });

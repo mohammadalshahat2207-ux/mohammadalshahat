@@ -1,0 +1,284 @@
+.boutique {
+  min-height: 100vh;
+  background: #fffef9;
+  color: #172f29;
+  font-size: 16px;
+}
+.ribbon {
+  text-align: center;
+  padding: 9px;
+  background: #183f35;
+  color: white;
+  font-size: 13px;
+}
+.mast,
+.shopheading,
+.shoptools,
+.shopprice,
+.drawerhead,
+.bagline,
+.totals > div,
+.shopfoot,
+.desknotice,
+.wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mast {
+  padding: 19px 5%;
+  border-bottom: 1px solid #bbc4b8;
+}
+.wordmark {
+  font:
+    bold 34px Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin-inline-end: auto;
+}
+.wordmark img {
+  height: 42px;
+}
+.boutique button,
+.boutique select,
+.boutique a {
+  font-size: 15px;
+  color: inherit;
+  border: none;
+  background: none;
+  border-radius: 0;
+  padding: 10px;
+}
+.boutique button:hover,
+.boutique a:hover {
+  text-decoration: underline;
+}
+.rack {
+  width: min(90%, 1440px);
+  margin: auto;
+}
+.shopheading {
+  padding: 36px 0 20px;
+  flex-wrap: wrap;
+}
+.boutique h1 {
+  font:
+    normal clamp(38px, 5vw, 76px)/1.1 Georgia,
+    serif;
+  letter-spacing: -2px;
+}
+.shoptools {
+  border-block: 1px solid #bbc4b8;
+  margin-bottom: 24px;
+  padding: 4px 0;
+}
+.shoptools label {
+  display: flex;
+  align-items: center;
+}
+.shoptools input {
+  border: none;
+  background: none;
+  width: 300px;
+}
+.shoptools svg {
+  width: 20px;
+}
+.rails {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 36px 20px;
+}
+.rails > div {
+  min-width: 0;
+}
+.boutique .inspect {
+  padding: 0;
+  display: block;
+  width: 100%;
+  text-align: start;
+  font-size: 20px;
+}
+.art {
+  width: 100%;
+  aspect-ratio: 1/1.07;
+  object-fit: cover;
+  background: #f1eee6;
+  padding: 8%;
+  margin-bottom: 14px;
+}
+img.art {
+  padding: 0;
+}
+.blank {
+  display: grid;
+  place-items: center;
+  font: 26px Georgia;
+}
+.rails > div:nth-child(3n + 2) .art {
+  background: #e7ece8;
+}
+.rails > div:nth-child(3n) .art {
+  background: #f3e5d9;
+}
+.variant {
+  color: #57685c;
+  font-size: 14px;
+  margin: 4px 0 12px;
+}
+.boutique .buy {
+  background: #183f35;
+  color: #fff;
+  padding: 12px 16px;
+  justify-content: center;
+}
+.boutique .buy:hover {
+  background: #285748;
+  text-decoration: none;
+}
+.shopfoot {
+  margin-top: 55px;
+  padding: 26px 0;
+  border-top: 1px solid #bbc4b8;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.curtain {
+  position: fixed;
+  inset: 0;
+  background: #172d2677;
+  display: flex;
+  justify-content: flex-end;
+  z-index: 10;
+}
+aside {
+  width: min(100%, 480px);
+  height: 100%;
+  background: #fffef9;
+  padding: 20px 26px;
+  overflow: auto;
+}
+aside .art {
+  max-height: 44vh;
+  object-fit: contain;
+}
+.drawerhead {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #bbc4b8;
+  margin-bottom: 18px;
+}
+.drawerhead h2 {
+  font: 28px Georgia;
+}
+.boutique aside .buy {
+  width: 100%;
+  margin: 18px 0;
+}
+.boutique aside form {
+  padding: 0;
+}
+.boutique aside label {
+  margin: 12px 0;
+}
+.bagline .art {
+  width: 26%;
+  margin: 0;
+}
+.bagline {
+  margin: 16px 0;
+  font-size: 14px;
+}
+.bagline p {
+  margin: 4px 0;
+}
+.totals {
+  margin-top: 24px;
+  border-top: 1px solid #bbc4b8;
+}
+.totals > div {
+  margin: 10px 0;
+}
+.totals > div:last-child {
+  font-size: 19px;
+}
+.desknotice {
+  margin-top: 12px;
+  color: #526276;
+}
+.login {
+  width: min(460px, 100%);
+  margin: 10vh auto;
+}
+.login label,
+.login button {
+  margin: 18px 0;
+}
+@media (max-width: 1050px) {
+  .rails {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .shopprice {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 760px) {
+  .rails {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 12px;
+  }
+  .wordmark {
+    font-size: 24px;
+  }
+  .mast {
+    gap: 4px;
+  }
+  .mast button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .boutique .inspect {
+    font-size: 16px;
+  }
+  .shopprice {
+    display: block;
+  }
+  .boutique .shopprice .buy {
+    margin-top: 10px;
+    width: 100%;
+    font-size: 14px;
+    padding: 10px 4px;
+  }
+  .shopheading span {
+    font-size: 13px;
+  }
+  .shoptools input,
+  .shoptools select {
+    font-size: 13px;
+    padding: 8px 2px;
+  }
+  .shoptools select {
+    width: 110px;
+    flex-shrink: 0;
+  }
+  .shoptools label input {
+    width: 100%;
+  }
+  .shopheading {
+    padding: 24px 0 18px;
+  }
+  .desk .brand {
+    font-size: 16px;
+    margin: 0 auto 0 0;
+  }
+  .desk .store {
+    display: none;
+  }
+  .desk nav .wrap > button {
+    padding: 6px;
+  }
+  .desk nav .wrap {
+    gap: 5px;
+  }
+}
+.boutique .inspect svg.art { height:auto;width:100%;stroke-width:1.4 }

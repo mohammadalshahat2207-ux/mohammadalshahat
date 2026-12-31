@@ -73,8 +73,8 @@ const projects = [
   ],
   [
     "DokkanDesk / دكان ديسك",
-    "Orders, inventory and cash on delivery for Egyptian retailers.",
-    "Bilingual offline desk with stock reservations, QR shipping labels, WhatsApp drafts and courier settlement reports. Created by ENG ALSHAHAT.",
+    "Shop the collection, place a demo order and see it in the seller dashboard.",
+    "Arabic and English storefront, bag, COD checkout and inventory. The portfolio uses browser storage. The deployable version includes a private Node.js and SQLite backend. Created by ENG ALSHAHAT.",
     "Web Next.js TypeScript IndexedDB",
     "./dokkandesk/",
   ],
@@ -403,4 +403,5 @@ if (!quiet)
     }
     requestAnimationFrame(count);
   });
+
 

@@ -29,6 +29,8 @@ export const day = (ago = 0) => {
   ].join("-");
 };
 export type Product = {
+  image?: string;
+  description?: string;
   sku: string;
   name: string;
   variant: string;
@@ -37,6 +39,8 @@ export type Product = {
   stock: number;
 };
 export type Order = {
+  delivery?: number;
+  requestId?: string;
   id: string;
   date: string;
   name: string;
@@ -57,19 +61,22 @@ export type Order = {
 };
 export const round = (x: number) => Math.round(x * 100) / 100;
 export const total = (o: Order) =>
-    round(o.items.reduce((s, p) => s + p.price * p.qty, 0)),
+    round((o.delivery || 0) + o.items.reduce((s, p) => s + p.price * p.qty, 0)),
   due = (o: Order) => round(total(o) - o.paid),
   rev = (o: Order) => (o.stage === 4 ? total(o) : 0),
   profit = (o: Order) =>
     round(
       o.stage === 4
-        ? total(o) - o.items.reduce((s, p) => s + p.qty * p.cost, 0) - o.pack
+        ? total(o) -
+            o.items.reduce((s, p) => s + p.qty * p.cost, 0) -
+            (o.delivery || 0) -
+            o.pack
         : o.stage > 4
           ? -o.pack - o.ship
           : 0,
     );
 export function seed() {
-  const products =
+  const products: Product[] =
     "Linen shirt|Sand · M,Wide trousers|Black · L,Cotton tee|White · S,Canvas tote|Olive,Denim jacket|Blue · M,Ribbed top|Cream · S,Daily sneakers|White · 42,Crossbody bag|Tan,Oxford shirt|Sky · XL,Joggers|Grey · L,Polo shirt|Navy · M,Cotton tee|Black · M"
       .split(",")
       .map((v, i) => {
@@ -143,7 +150,7 @@ export type Data = ReturnType<typeof seed>;
 export const db = new Dexie("DokkanDesk");
 db.version(1).stores({ desk: "id" });
 export function update(d: Data, changes: Order[]) {
-  const products = d.products.map((p) => ({ ...p })),
+  const products: Product[] = d.products.map((p) => ({ ...p })),
     orders = d.orders.slice();
   for (const o of changes) {
     let i = orders.findIndex((a) => a.id === o.id),
@@ -185,6 +192,13 @@ export function validate(d: Data) {
   let ids = new Set(d.products.map((p) => p.sku));
   return (
     check(d, sample) &&
+    d.products.every(
+      (p) =>
+        Number.isInteger(p.stock) &&
+        p.sku.trim() &&
+        p.name.trim() &&
+        (!p.image || /^https:\/\//.test(p.image)),
+    ) &&
     ids.size === d.products.length &&
     new Set(d.orders.map((o) => o.id)).size === d.orders.length &&
     d.orders.every(

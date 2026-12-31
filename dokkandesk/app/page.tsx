@@ -1,5 +1,7 @@
 "use client";
-import { useState, useEffect } from "react";
+import Shop from "./shop";
+import { hosted, local, commit, api } from "./access";
+import { useState, useEffect, useRef } from "react";
 import {
   LineChart,
   Line,
@@ -79,6 +81,8 @@ function Field({ label, value, set, optional }: FieldProps) {
   );
 }
 export default function Page() {
+  const revision = useRef(0);
+  const [mode, setMode] = useState("loading");
   const [original, orig] = useState("");
   const [d, save] = useState<Data>(),
     [ar, lang] = useState(false),
@@ -99,23 +103,65 @@ export default function Page() {
     [invoice, bill] = useState(false),
     [error, fail] = useState(false);
   useEffect(() => {
-    db.table("desk")
-      .get(1)
-      .then(async (r) => {
-        lang(localStorage.lang === "ar");
-        const data = r?.data ?? seed();
-        if (!r) await db.table("desk").put({ id: 1, data });
-        save(data);
-      })
-      .catch(() => fail(true));
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
-      navigator.serviceWorker.register("./sw.js").catch(console.warn);
+    Promise.resolve().then(async () => {
+      lang(localStorage.lang === "ar");
+      const owner = new URLSearchParams(location.search).has("desk");
+      if (
+        !hosted() &&
+        process.env.NODE_ENV === "production" &&
+        "serviceWorker" in navigator
+      )
+        navigator.serviceWorker.register("./sw.js").catch(console.warn);
+      if (!owner) {
+        setMode("shop");
+        return;
+      }
+      try {
+        const r = await (hosted() ? api("desk") : local());
+        revision.current = r.rev || 0;
+        save(r.data);
+        setMode("desk");
+      } catch {
+        if (hosted()) setMode("login");
+        else fail(true);
+      }
+    });
   }, []);
   useEffect(() => {
     document.documentElement.lang = ar ? "ar" : "en";
     document.documentElement.dir = ar ? "rtl" : "ltr";
   }, [ar]);
   const t = (en: string, arabic: string) => (ar ? arabic : en);
+  if (mode === "shop") return <Shop ar={ar} lang={lang} />;
+  if (mode === "login")
+    return (
+      <main>
+        <section className="login">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              try {
+                await api("login", {
+                  password: new FormData(e.currentTarget).get("password"),
+                });
+                location.reload();
+              } catch {
+                fail(true);
+              }
+            }}
+          >
+            <h2>{t("Store owner", "صاحب المتجر")}</h2>
+            <label>
+              {t("Password", "كلمة المرور")}
+              <input name="password" type="password" required />
+            </label>
+            <button className="primary">{t("Sign in", "دخول")}</button>
+            {error && <p>{t("Sign-in failed", "تعذر الدخول")}</p>}
+            <a href="./">{t("Shop", "المتجر")}</a>
+          </form>
+        </section>
+      </main>
+    );
   if (!d)
     return (
       <main>
@@ -133,14 +179,14 @@ export default function Page() {
   const write = async (data: Data) => {
     try {
       if (!validate(data)) throw Error();
-      await db.table("desk").put({ id: 1, data });
+      revision.current = await commit(data, revision.current);
       save(data);
       return true;
     } catch {
       alert(
         t(
-          "Invalid data or storage unavailable",
-          "بيانات غير صالحة أو التخزين غير متاح",
+          "Could not save. Check data or reload to get the latest orders.",
+          "تعذر الحفظ. راجع البيانات أو أعد التحميل لرؤية أحدث الطلبات",
         ),
       );
       return false;
@@ -520,10 +566,30 @@ export default function Page() {
                 store.name.slice(0, 1)
               )}{" "}
             </span>
-            <b className="shop">{store.name}</b>
+            <a style={{ background: "none", color: "white" }} href="./">
+              {t("Shop", "المتجر")}
+            </a>
+            {hosted() && (
+              <button
+                onClick={async () => {
+                  await api("logout", {});
+                  location.replace("./");
+                }}
+              >
+                {t("Exit", "خروج")}
+              </button>
+            )}
           </div>
         </nav>
         <main>
+          <div className="desknotice">
+            {hosted()
+              ? t("Live store", "المتجر الفعلي")
+              : t("Demo · This browser only", "تجريبي · هذا المتصفح فقط")}
+            <button onClick={() => location.reload()}>
+              {t("Refresh orders", "تحديث الطلبات")}
+            </button>
+          </div>
           <header>
             <h1>
               {home
@@ -993,23 +1059,25 @@ export default function Page() {
                     }}
                   />
                 </label>
-                <button
-                  onClick={async () => {
-                    if (
-                      confirm(
-                        t(
-                          "Replace all records with demo data?",
-                          "استبدال البيانات ببيانات تجريبية؟",
-                        ),
-                      )
-                    ) {
-                      const a = seed();
-                      if (await write(a)) settings(a.store);
-                    }
-                  }}
-                >
-                  {t("Reset demo data", "إعادة البيانات التجريبية")}
-                </button>
+                {!hosted() && (
+                  <button
+                    onClick={async () => {
+                      if (
+                        confirm(
+                          t(
+                            "Replace all records with demo data?",
+                            "استبدال البيانات ببيانات تجريبية؟",
+                          ),
+                        )
+                      ) {
+                        const a = seed();
+                        if (await write(a)) settings(a.store);
+                      }
+                    }}
+                  >
+                    {t("Reset demo data", "إعادة البيانات التجريبية")}
+                  </button>
+                )}
               </section>
             </>
           )}
@@ -1075,6 +1143,18 @@ export default function Page() {
                   />
                 ),
               )}
+              <Field
+                optional
+                label={t("Product photo URL (HTTPS)", "رابط صورة المنتج")}
+                value={product.image || ""}
+                set={(image) => stock({ ...product, image })}
+              />
+              <Field
+                optional
+                label={t("Description", "الوصف")}
+                value={product.description || ""}
+                set={(description) => stock({ ...product, description })}
+              />
             </div>
             <button className="primary">{saveText}</button>
           </form>,
@@ -1282,6 +1362,12 @@ export default function Page() {
                   ))}
               </div>
               <p>
+                {order.requestId && (
+                  <b>
+                    {t("Web order · Delivery", "طلب المتجر · التوصيل")}{" "}
+                    {order.delivery} {egp} ·{" "}
+                  </b>
+                )}
                 {payment(order)} · {t("Total", "الإجمالي")}{" "}
                 {money(total(order))} · {t("COD", "التحصيل")}{" "}
                 {money(due(order))} {egp}
@@ -1400,6 +1486,11 @@ export default function Page() {
                   <br />
                   {o.address}
                 </p>
+                {o.requestId && (
+                  <p>
+                    {t("Delivery", "التوصيل")} {o.delivery} {egp}
+                  </p>
+                )}
                 <h2 className="amount">
                   {due(o) && !o.settled
                     ? t("COD due ", "المطلوب ") + money(due(o)) + " " + egp
