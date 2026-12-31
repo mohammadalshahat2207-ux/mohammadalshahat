@@ -8,6 +8,12 @@ An Egyptian tutoring center can check students in, collect monthly or per-sessio
 
 Choose **Open teacher workspace** to start as Mr. Mohamad Ahmad at Demo. The class register shows students still waiting first. Choose a class once and keep it as you move between attendance, homework, students and payments. Enter a code on the start page to open any account, or use one of the role shortcuts.
 
+### Scan a pass
+
+Choose **Scan pass** in the register or **Scan classroom** in the student portal. Allow the camera when prompted. Rollcall looks for the main rear lens and asks for 1× zoom where available. If your phone still shows the wide view, use **Camera** under the preview. A successful manual choice is saved in this browser. Some devices expose only one camera. You can always type the code below the preview.
+
+On phones, tap **Class tools** to reach scores, assignments, missing work and recaps.
+
 ### Run a sample class
 
 1. Select **Grade 10 · Group A** and check a student in. For an outstanding fee, record cash or allow one visit on credit.

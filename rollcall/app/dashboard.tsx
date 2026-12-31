@@ -1,7 +1,8 @@
 'use client'
 import React,{useState,useEffect,useRef,type FormEvent} from 'react'
-import {GraduationCap,Users,Check,ScanLine,UserPlus,Search,BookOpen,Wallet,ClipboardCheck,Settings,LogOut,PanelLeft,Clock3,Building2,Plus,ArrowRight,CalendarDays,Download,ChevronRight,X,Banknote,ShieldCheck,ArrowUpRight,DoorOpen,UserCheck,AlarmClock,RotateCcw,School,ReceiptText,CheckCircle2,QrCode,Printer,Info,LockKeyhole,NotebookPen,ListChecks,FileText,PenLine,BookMarked,ArrowLeft,ChevronDown} from 'lucide-react'
+import {GraduationCap,Check,ScanLine,UserPlus,Search,Settings,LogOut,PanelLeft,Plus,ArrowRight,CalendarDays,Download,ChevronRight,X,Banknote,ArrowUpRight,DoorOpen,RotateCcw,ReceiptText,CheckCircle2,QrCode,Printer,LockKeyhole,ListChecks,ChevronDown} from 'lucide-react'
 import {seed,apply,paid,day,clock,drawer,status,scoped,total,zone,arrived,money,type State,type User,type View,type Command,type Student,type Payment,type Task} from '../lib/core'
+import {Camera} from './camera'
 import QRCode from 'qrcode'
 import {Entry,Visitor,Credit,brand,type Portal} from './entry'
 import {fresh,readDemo,storageKey,persist,linkWalkIn,addStaff,saveDoc,downloadDoc,clearDocs,demoView,type Demo} from '../lib/demo'
@@ -13,7 +14,7 @@ function tomorrowEvening(){
  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
 }
 function initials(name:string){return name.split(' ').slice(0,2).map(v=>v[0]).join('').toUpperCase()}
-const nav=[['Attendance',ClipboardCheck],['Homework',BookOpen],['Students',Users],['Cash register',Wallet],['Close shift',DoorOpen],['Staff',ShieldCheck],['Settings',Settings]] as const
+const nav=['Attendance','Homework','Students','Cash register','Close shift','Staff'] as const
 async function api(data?:object){
  const r=await fetch('/api/center',data?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'})
  if(!r.headers.get('content-type')?.includes('json'))throw Error('Service unavailable. Retry shortly.')
@@ -25,34 +26,6 @@ function QR({value}:{value:string}){
  const [src,set]=useState('')
  useEffect(()=>{let active=true;QRCode.toDataURL(value,{width:260,margin:3,color:{dark:'#12213d'}}).then(x=>{if(active)set(x)});return()=>{active=false}},[value])
  return src?<img src={src} width="224" height="224" alt="Attendance QR code" className="qr"/>:null
-}
-function Camera({onRead}:{onRead:(id:string)=>void}){
- const ref=useRef<HTMLVideoElement>(null),[err,set]=useState(''),cb=useRef(onRead)
- cb.current=onRead
- useEffect(()=>{
-  let stopped=false,stream:MediaStream|undefined
-  async function start(){
-   try{
-    const {default:decode}=await import('jsqr')
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
-    if(stopped){stream.getTracks().forEach(t=>t.stop());return}
-    const v=ref.current!;v.srcObject=stream;await v.play()
-    const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true})!
-    const tick=()=>{
-     if(stopped)return
-     if(v.videoWidth){
-      cv.width=540;cv.height=Math.round(540*v.videoHeight/v.videoWidth)
-      ctx.drawImage(v,0,0,cv.width,cv.height)
-      const qr=decode(ctx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height)
-      if(qr){cb.current(qr.data);return}
-     }
-     setTimeout(tick,220)
-    };tick()
-   }catch{set('Camera unavailable. Enter the code below.')}
-  }
-  start();return()=>{stopped=true;stream?.getTracks().forEach(t=>t.stop())}
- },[])
- return err?<p>{err}</p>:<video muted playsInline ref={ref}/>
 }
 function Classroom({demo,gid}:{demo:boolean,gid:string}){
  const [code,set]=useState('')
@@ -101,10 +74,10 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  const [toast,say]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[mobile,menu]=useState(false)
  const [issued,credentials]=useState<{id:string,role:string,password:string}[]>([])
  const [taskId,chooseTask]=useState(''),[onlyMissing,miss]=useState(false)
- const [visitor,visit]=useState(false)
+ const [visitor,visit]=useState(false),[expanded,expand]=useState(false)
  const local=useRef<Demo|undefined>(undefined),[stamp,refreshTime]=useState(0)
  function close(){open('');warn('');reduce(0);credentials([])}
- function navigate(name:string){go(name);chooseTask('');miss(false);search('');select('All');menu(false);close()}
+ function navigate(name:string){expand(false);go(name);chooseTask('');miss(false);search('');select('All');menu(false);close()}
  function readLocal(){
   try{
    const next=readDemo()
@@ -226,7 +199,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   else run(()=>save({type:'check',sid:p.id},p.name+' checked in'))
  }
  const actions=(p:Student)=>!paid(s,p)?<button className="textbtn feeAction" onClick={()=>{pick(p.id);open('Collect cash')}}>Collect cash <ChevronRight/></button>:arrived(s,p.id)?<span className="time"><Check/>{clock(arrived(s,p.id)!.at)}</span>:<button className="textbtn" onClick={()=>scan(p.id)}><Check/>Check in</button>
- const avatar=(p:Student)=><span className={'avatar a'+(p.name.charCodeAt(0)%5)}>{initials(p.name)}</span>
+
  const badge=(p:Student)=><span className={'pill '+(paid(s,p)?'green':arrived(s,p.id)?.grace?'amber':'red')}>{paid(s,p)?'Paid':arrived(s,p.id)?.grace?'Grace':'Due'}</span>
  const name=(id:string)=>s.students.find(p=>p.id===id)?.name||id
  const ledger=(rows:Payment[])=><div>{rows.length===0&&<p className="empty">No payments yet.</p>}{rows.map(p=><button className="ledger" key={p.id} onClick={()=>{show(p);open('Receipt')}}><span className="square"><ReceiptText/></span><span className="grow"><b>{name(p.sid)}</b><small>{p.voidOf?'Reversal':p.walk?'Walk-in':'Returning'} · {date(p.at,true)} · {clock(p.at)}</small></span><strong>{money(p.value)}</strong><ChevronRight/></button>)}</div>
@@ -237,7 +210,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
     <small>{x.time.split('/')[1]}</small>
   </button>)}
  </div>
- const studentRow=(p:Student)=><button className="person" onClick={()=>{pick(p.id);open('Student details')}}>{avatar(p)}<span><b>{p.name}</b><small>{p.id}</small></span></button>
+ const studentRow=(p:Student)=><button className="person" onClick={()=>{pick(p.id);open('Student details')}}><span><b>{p.name}</b><small>{p.id}</small></span></button>
  const teaching=u.role==='teacher'||u.role==='admin'
  const ordered=[...visible].sort((a,b)=>Number(!!arrived(s,a.id))-Number(!!arrived(s,b.id)))
  const nameOfPage=(value:string)=>value==='Attendance'?'Classroom':value==='Cash register'?'Payments':value
@@ -254,22 +227,21 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  return <div className="shell">
  {mobile&&<button className="scrim" aria-label="Close menu" onClick={()=>menu(false)}/>}
  <aside className={mobile?'show':''}>{brand}
- <div className="centername"><div className="centerIcon"><Building2/></div><div><b>{v.center}</b><small>Mathematics</small></div></div>
- <small className="caption">Workspace</small>
- <nav>{family?<button className={page!=='Settings'?'chosen':''} onClick={()=>navigate('Attendance')}><School/>{mainTitle}</button>:nav.slice(0,6).map(([item,Icon])=>(item!=='Staff'||u.role==='admin')&&<button className={page===item?'chosen':''} onClick={()=>navigate(item)} key={item}><Icon/>{nameOfPage(item)}</button>)}</nav>
+ <div className="centername"><b>{v.center}</b> · Mathematics</div>
+ <nav>{family?<button className={page!=='Settings'?'chosen':''} onClick={()=>navigate('Attendance')}>{mainTitle}</button>:nav.slice(0,6).map(item=>(item!=='Staff'||u.role==='admin')&&<button className={page===item?'chosen':''} onClick={()=>navigate(item)} key={item}>{nameOfPage(item)}</button>)}</nav>
  <div className="bottom">
- <button onClick={()=>navigate('Settings')}><Settings/> Settings</button>
- <div className="profile"><span className="avatar a1">{initials(u.name)}</span><div className="grow"><b>{u.name}</b><small className="capitalize">{u.role} · {u.id}</small></div></div>
+ <button onClick={()=>navigate('Settings')}>Settings</button>
+ <div className="profile"><span className="avatar">{initials(u.name)}</span><div className="grow"><b>{u.name}</b><small className="capitalize">{u.role} · {u.id}</small></div></div>
  </div></aside>
  <div className="workspace">
  <header>
   <button className="icon mobile" aria-label="Menu" onClick={()=>menu(true)}><PanelLeft/></button>
-  <span className="crumb">{v.center}<ChevronRight/></span><b>{page==='Settings'?page:mainTitle}</b>
+  <span className="crumb">{v.center} /</span><b>{page==='Settings'?page:mainTitle}</b>
   <span className="push today"><CalendarDays/>{date(now)}</span>
-  {demo?<span className="pilot">Demo</span>:<button className="icon" aria-label="Refresh" onClick={load}><RotateCcw/></button>}
+  {demo?<span className="pilot">Sample data</span>:<button className="icon" aria-label="Refresh" onClick={load}><RotateCcw/></button>}
   <button className="signout" onClick={leave}><LogOut/>Sign out</button>
  </header>
- {!family&&<nav className="smallnav" aria-label="Quick links">{nav.slice(0,4).map(([item,Icon])=><button key={item} className={page===item?'chosen':''} onClick={()=>navigate(item)}><Icon/>{nameOfPage(item)}</button>)}</nav>}
+ {!family&&<nav className="smallnav" aria-label="Quick links">{nav.slice(0,4).map(item=><button key={item} className={page===item?'chosen':''} onClick={()=>navigate(item)}>{nameOfPage(item)}</button>)}</nav>}
  <main className="content">
  {!modal&&errorBox}
  {page==='Settings'?<>{header('Settings',u.name+' · '+u.id)}<section className="panel pad narrow">{demo?<><h2>Reset demo data</h2><p>Restore the original students, payments and shifts on this device.</p><button className="outline" onClick={()=>open('Reset demo')}><RotateCcw/>Reset demo</button></>:<><h2>Change password</h2>{passwordForm}</>}</section></>:
@@ -277,15 +249,15 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  {child&&g?<>{header(child.name,g.grade+' · '+g.name+' · '+g.time,u.role==='parent'?<select aria-label="Child" value={child.id} onChange={e=>pick(e.target.value)}>{s.students.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>:<button className="primary" onClick={()=>open('Scan classroom')}><ScanLine/>Scan classroom</button>)}
  {recentNote&&<section className="panel pad recap"><div className="between"><h2>Lesson recap</h2><small>{date(recentNote.at,true)}</small></div><p>{recentNote.body}</p></section>}
  <div className="familyhero">
-  <section className="panel"><div className="row"><Clock3/>Arrival today</div><h2>{lastArrival?clock(lastArrival.at):'Not checked in'}</h2></section>
-  <section className="panel"><div className="row"><Wallet/>{g.mode} fee</div><h2>{feePaid?'Paid':money(g.fee)+' due'}</h2></section>
-  <section className="panel"><div className="row"><ClipboardCheck/>Latest quiz</div><h2>{child.quiz===undefined?'No score yet':child.quiz+' / 100'}</h2></section>
+  <section className="panel"><div className="row">Arrival today</div><h2>{lastArrival?clock(lastArrival.at):'Not checked in'}</h2></section>
+  <section className="panel"><div className="row">{g.mode} fee</div><h2>{feePaid?'Paid':money(g.fee)+' due'}</h2></section>
+  <section className="panel"><div className="row">Latest quiz</div><h2>{child.quiz===undefined?'No score yet':child.quiz+' / 100'}</h2></section>
  </div>
  <div className="split"><section className="panel pad familywork"><h2>Homework</h2>
  {demo&&u.role==='student'&&<small>Use a sample PDF, JPG or PNG. Files stay in this browser.</small>}{tasks.slice().reverse().map(t=>{const st=status(s,t,child.id),doc=s.work.find(w=>w.sid===child.id&&w.task===t.id)?.doc;return <div key={t.id} className="line"><div className="grow"><b>{t.name}</b><small>Due {date(t.deadline,true)} · {clock(t.deadline)} Cairo (+{t.grace} min)</small></div><span className={'pill '+tones[st]}>{st}</span>{doc&&download(doc)}{st==='Open'&&u.role==='student'&&<label className="outline upload">Submit<input type="file" accept="image/png,image/jpeg,application/pdf" onChange={e=>{const file=e.target.files?.[0];e.currentTarget.value='';if(file)run(async()=>save({type:'submit',task:t.id,file:await encode(file)},demo?'Homework saved on this device.':'Submitted'))}}/></label>}</div>})}{!tasks.length&&<p>No assignments.</p>}<h2>Receipts</h2>{ledger(s.payments.filter(p=>p.sid===child.id))}</section>
  <div className="stack">
   <section className="tagcard">
-   <div className="between"><small>{u.role==='student'?'STUDENT PASS':'STUDENT RECORD'}</small><GraduationCap/></div>
+   <div className="between"><small>{u.role==='student'?'Student pass':'Student record'}</small><GraduationCap/></div>
    <h2>{child.name}</h2><small>{child.id} · {g.grade} · {g.name}</small>
    {u.role==='student'&&<><QR value={child.token}/><small>Show this pass to your assistant at the door.</small></>}
    <div className="line"><CalendarDays/><strong>{g.time}</strong></div>
@@ -322,17 +294,17 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
   </tbody></table></div>
   {!visible.length&&<div className="empty"><p>{!q&&filter==='Waiting'?'Everyone is checked in.':'No matching students.'}</p><button className="textbtn" onClick={()=>{search('');select('All')}}>Show all</button></div>}
  </section>
- {checks&&<div className="stack tools">
+ {checks&&<div className={'stack tools'+(expanded?' expanded':'')}>
   <section className="panel pad">
-   <div className="between"><h2>Class tools</h2><button className="icon" title="Show classroom QR" aria-label="Classroom QR" onClick={()=>open('Classroom QR')}><QrCode/>Class QR</button></div>
+   <div className="between"><h2>Class tools</h2><button className="toggle" aria-expanded={expanded} onClick={()=>expand(!expanded)}>Class tools<ChevronDown/></button><button className="icon" title="Show classroom QR" aria-label="Classroom QR" onClick={()=>open('Classroom QR')}><QrCode/>Class QR</button></div>
    <small>{g.time}</small>
-   {teaching&&<button className="tool" onClick={()=>open('Quiz scores')}><ListChecks/>Enter quiz scores<ChevronRight/></button>}
-   <button className="tool" onClick={()=>open('New assignment')}><BookMarked/>Assign homework<ChevronRight/></button>
-   <button className="tool" onClick={()=>open('Missing work')}><BookOpen/>Missing work<span>{behind.length}</span><ChevronRight/></button>
-   {teaching&&<button className="tool" onClick={()=>open('Lesson recap')}><NotebookPen/>{todayNote?'Edit lesson recap':'Write lesson recap'}<ChevronRight/></button>}
+   {teaching&&<button className="tool" onClick={()=>open('Quiz scores')}>Enter quiz scores<ChevronRight/></button>}
+   <button className="tool" onClick={()=>open('New assignment')}>Assign homework<ChevronRight/></button>
+   <button className="tool" onClick={()=>open('Missing work')}>Missing work<span>{behind.length}</span><ChevronRight/></button>
+   {teaching&&<button className="tool" onClick={()=>open('Lesson recap')}>{todayNote?'Edit lesson recap':'Write lesson recap'}<ChevronRight/></button>}
   </section>
   {teaching&&<section className="panel pad recap">
-    <div className="between"><h2>Lesson recap</h2><FileText/></div>
+    <h2>Lesson recap</h2>
     {recentNote?<><small>{date(recentNote.at,true)} · {g.name}</small><p>{recentNote.body}</p></>:<p>Share what you covered and what to practice with students and parents in {g.name}.</p>}
    
   </section>}
@@ -408,7 +380,7 @@ export default function Dashboard({demo=false}:{demo?:boolean}){
  </form>}
  {modal==='Reset demo'&&<><p>Replace this browser's demo changes with the original data?</p><button className="primary" disabled={busy} onClick={()=>run(resetDemo)}>Restore demo</button></>}
  {modal==='Classroom QR'&&<Classroom demo={demo} gid={g.id}/>}
- {(modal==='Scan pass'||modal==='Scan classroom')&&<><Camera onRead={scan}/><form onSubmit={e=>{e.preventDefault();scan(String(new FormData(e.currentTarget).get('id')))}}><Field label={family?'Classroom code':'Student ID or QR code'} name="id"/>{demo&&!family&&<small>Try STU-1003 for payment or STU-1009 for check-in.</small>}<button className="primary" disabled={busy}>Check in</button></form></>}
+ {(modal==='Scan pass'||modal==='Scan classroom')&&<><Camera onRead={scan} busy={busy}/><form onSubmit={e=>{e.preventDefault();scan(String(new FormData(e.currentTarget).get('id')))}}><Field label={family?'Classroom code':'Student ID or QR code'} name="id"/>{demo&&!family&&<small>Try STU-1003 for payment or STU-1009 for check-in.</small>}<button className="primary" disabled={busy}>Check in</button></form></>}
  {modal==='Student details'&&target&&<><div className="between"><b>{target.name} · {target.id}</b>{badge(target)}</div><QR value={target.token}/><button className="outline full" onClick={()=>window.print()}><Printer/>Print pass</button><div className="line">Attendance{actions(target)}</div><form onSubmit={form(async f=>save({type:'quiz',sid:target.id,value:Number(f.get('score'))},'Score saved'))}><Field label="Quiz score / 100" type="number" min={0} max={100} name="score" defaultValue={target.quiz}/><button className="primary" disabled={busy}>Save score</button></form></>}
  {(modal==='Add walk-in'||modal==='Collect cash')&&<form onSubmit={form(async f=>save({type:modal==='Add walk-in'?'walk':'pay',sid,name:String(f.get('name')),parent:String(f.get('parent')),phone:String(f.get('phone')),value:g.fee-discount,discount},'Cash recorded · Present'))}>
  {modal==='Add walk-in'?<>{demo&&<small>Use fictional numbers only. Try 01000000001 and 01100000002.</small>}<Field label="Student name" name="name"/><Field label="Student phone" name="phone" type="tel"/><Field label="Parent phone" name="parent" type="tel"/></>:<h3>{person?.name} · {sid}</h3>}

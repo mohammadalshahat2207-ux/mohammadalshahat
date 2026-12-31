@@ -23,7 +23,7 @@ await mkdir("dist", { recursive: true });
 const js = bundle.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 await writeFile(
   "dist/index.html",
-  '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore Rollcall for students, families and tutoring center teams. Sign in with a sample code."><meta name="theme-color" content="#2248c6"><link rel="icon" href="../favicon.svg"><title>Rollcall | Demo · Mr. Mohamad Ahmad</title><style>' +
+  '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore Rollcall for students, families and tutoring center teams. Sign in with a sample code."><meta name="theme-color" content="#faf8f0"><link rel="icon" href="../favicon.svg"><title>Rollcall | Demo · Mr. Mohamad Ahmad</title><style>' +
     css.css +
     '</style></head><body><div id="root"></div><script>' +
     js +

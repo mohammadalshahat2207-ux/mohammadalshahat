@@ -26,6 +26,46 @@ try{
  await leave()
  await enter('Teacher')
  await page.getByRole('heading',{name:'Class register'}).waitFor()
+ // Simulate a phone that opens its ultra-wide camera by default.
+ await page.evaluate(()=>{
+  const streams=[]
+  const canvases=[]
+  window.cameraTest={streams,canvases}
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{
+   enumerateDevices:async()=>['Back Ultra Wide Camera','Back Wide Camera','Camera C'].map((label,i)=>({kind:'videoinput',label,deviceId:'lens'+i})),
+   getUserMedia:async({video})=>{
+    const deviceId=video.deviceId?.exact||'lens0'
+    const canvas=document.createElement('canvas')
+    canvases.push(canvas)
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='white';ctx.fillRect(0,0,300,150)
+    const stream=canvas.captureStream(10),track=stream.getVideoTracks()[0]
+    track.getSettings=()=>({deviceId})
+    streams.push(track)
+    requestAnimationFrame(()=>ctx.fillRect(0,0,300,150))
+    return stream
+   }
+  }})
+ })
+ const lens=page.locator('dialog select')
+ await button('Scan pass').click()
+ await page.getByText('Hold the QR code inside the frame.').waitFor()
+ assert.equal(await lens.inputValue(),'lens1')
+ await lens.selectOption('lens2')
+ await page.waitForFunction(()=>localStorage.getItem('rollcall.qr.lens')==='lens2')
+ await button('Dismiss').click()
+ await page.waitForFunction(()=>window.cameraTest.streams.every(track=>track.readyState==='ended'))
+ await button('Scan pass').click()
+ await page.getByText('Hold the QR code inside the frame.').waitFor()
+ assert.equal(await lens.inputValue(),'lens2')
+ await button('Dismiss').click()
+ await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')}})
+ await button('Scan pass').click()
+ await page.getByText(/Allow camera access/).waitFor()
+ await page.getByLabel('Student ID or QR code').fill('INVALID')
+ await page.locator('dialog').getByRole('button',{name:'Check in',exact:true}).click()
+ await page.getByText(/Unknown pass/).waitFor()
+ await button('Dismiss').click()
  await button('Enter quiz scores').click()
  await page.getByLabel('Score for Youssef Adel').fill('96')
  await page.getByLabel('Score for Youssef Adel').press('Enter')
@@ -112,6 +152,10 @@ try{
   await page.setViewportSize({width,height:845})
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'class width '+width)
  }
+ await page.setViewportSize({width:390,height:844})
+ await button('Class tools').click()
+ await button('Enter quiz scores').click()
+ await button('Dismiss').click()
  await page.goto(process.env.APP_ORIGIN)
  await page.getByLabel('Access code').fill('AST-1001')
  await page.getByLabel('Password',{exact:true}).fill(process.env.PILOT_PASSWORD)
